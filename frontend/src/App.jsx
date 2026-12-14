@@ -1,3 +1,5 @@
+import { Link, Outlet, Route, Routes } from 'react-router-dom';
+
 const learningSteps = [
   {
     number: '01',
@@ -24,10 +26,10 @@ const learningSteps = [
 
 function Brand({ compact = false }) {
   return (
-    <a className={`brand${compact ? ' brand--compact' : ''}`} href="#inicio" aria-label="ALFAS — início">
+    <Link className={`brand${compact ? ' brand--compact' : ''}`} to="/#inicio" aria-label="ALFAS — início">
       <span className="brand__mark" aria-hidden="true">A</span>
       <span className="brand__name">ALFAS</span>
-    </a>
+    </Link>
   );
 }
 
@@ -37,13 +39,14 @@ function Header() {
       <div className="container site-header__inner">
         <Brand />
         <nav className="main-nav" aria-label="Navegação principal">
-          <a href="#recursos">Recursos</a>
-          <a href="#percurso">Percurso</a>
-          <a href="#sobre">Sobre a ALFAS</a>
+          <Link to="/#recursos">Recursos</Link>
+          <Link to="/#percurso">Percurso</Link>
+          <Link to="/#sobre">Sobre a ALFAS</Link>
         </nav>
-        <a className="header-cta" href="#recursos">
-          Explorar a plataforma <span aria-hidden="true">↗</span>
-        </a>
+        <div className="header-actions">
+          <Link className="header-actions__login" to="/login">Entrar</Link>
+          <Link className="header-actions__register" to="/registo">Criar conta</Link>
+        </div>
       </div>
     </header>
   );
@@ -59,12 +62,12 @@ function Hero() {
           <p className="hero__description">
             Explora temas de saúde, aprende ao teu ritmo e descobre como pequenas escolhas podem fazer a diferença.
           </p>
-          <a className="button button--primary" href="#recursos">
+          <Link className="button button--primary" to="/#recursos">
             Explorar recursos <span aria-hidden="true">↗</span>
-          </a>
-          <a className="hero__scroll" href="#percurso">
+          </Link>
+          <Link className="hero__scroll" to="/#percurso">
             <span aria-hidden="true" /> Deslizar para descobrir
-          </a>
+          </Link>
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="hero-art__orbit hero-art__orbit--outer" />
@@ -125,7 +128,7 @@ function About() {
           <p className="about__description">
             A ALFAS aproxima os jovens de informação e recursos de saúde, num espaço pensado para aprender, explorar e crescer.
           </p>
-          <a className="text-link" href="#recursos">Conhecer os recursos <span aria-hidden="true">→</span></a>
+          <Link className="text-link" to="/#recursos">Conhecer os recursos <span aria-hidden="true">→</span></Link>
         </div>
         <div className="about__seal" aria-label="ALFAS: aprender, cuidar, crescer">
           <span>ALFAS</span>
@@ -142,23 +145,41 @@ function Footer() {
       <div className="container site-footer__inner">
         <Brand compact />
         <p>© 2026 ALFAS · Literacia em Saúde para Jovens</p>
-        <a href="#inicio">Voltar ao topo <span aria-hidden="true">↑</span></a>
+        <Link to="/#inicio">Voltar ao topo <span aria-hidden="true">↑</span></Link>
       </div>
     </footer>
   );
 }
 
-export default function App() {
+function HomePage() {
+  return (
+    <>
+      <Hero />
+      <LearningPath />
+      <About />
+    </>
+  );
+}
+
+function Layout() {
   return (
     <>
       <a className="skip-link" href="#conteudo">Saltar para o conteúdo</a>
       <Header />
-      <main id="conteudo">
-        <Hero />
-        <LearningPath />
-        <About />
-      </main>
+      <main id="conteudo"><Outlet /></main>
       <Footer />
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="registo" element={null} />
+        <Route path="login" element={null} />
+      </Route>
+    </Routes>
   );
 }

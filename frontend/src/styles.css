@@ -1,5 +1,5 @@
 :root {
-  font-family: Aptos, "Segoe UI", sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #172f2b;
   background: #f6f7f2;
   font-synthesis: none;
@@ -11,7 +11,10 @@
   --color-green: #245c4b;
   --color-green-dark: #193f35;
   --color-muted: #64736d;
+  --color-step-number: #52635a;
   --color-lime: #d6ed83;
+  --color-error: #a61b1b;
+  --color-error-surface: #fff0ef;
   --color-surface: #f6f7f2;
   --color-paper: #fffefa;
   --color-border: #dce2d8;
@@ -35,14 +38,18 @@ body {
 body,
 button,
 a {
-  font-family: Aptos, "Segoe UI", sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 a {
   color: inherit;
 }
 
-a:focus-visible {
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid #79916d;
   outline-offset: 4px;
 }
@@ -113,9 +120,8 @@ a:focus-visible {
   gap: clamp(20px, 4vw, 52px);
 }
 
-.main-nav a,
-.header-cta {
-  font-size: 13px;
+.main-nav a {
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -125,15 +131,41 @@ a:focus-visible {
 }
 
 .main-nav a:hover,
-.header-cta:hover,
+.header-actions__login:hover,
 .site-footer a:hover {
   color: var(--color-green);
 }
 
-.header-cta {
+.header-actions {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 18px;
+}
+
+.header-actions a {
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.header-actions__login {
+  color: var(--color-green);
+}
+
+.header-actions__register {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: var(--color-green);
+  color: #fff;
+  transition: background-color 160ms ease;
+}
+
+.header-actions__register:hover {
+  background: var(--color-green-dark);
 }
 
 .hero {
@@ -163,7 +195,7 @@ a:focus-visible {
   gap: 10px;
   margin: 0;
   color: var(--color-green);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.15px;
   line-height: 1.5;
@@ -189,7 +221,7 @@ a:focus-visible {
 .hero__description,
 .hero-note > p:last-child {
   color: var(--color-muted);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.75;
 }
 
@@ -206,9 +238,11 @@ a:focus-visible {
   gap: 16px;
   padding: 0 20px;
   border-radius: 4px;
-  font-size: 13px;
+  border: 0;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
   transition: background-color 160ms ease, transform 160ms ease;
 }
 
@@ -225,6 +259,71 @@ a:focus-visible {
   background: var(--color-green-dark);
 }
 
+.button--error {
+  background: var(--color-error);
+  color: #fff;
+}
+
+.button--error:hover {
+  background: #821515;
+}
+
+.button:disabled,
+.button[disabled] {
+  background: #e3e7e2;
+  color: #46564d;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.form-field {
+  display: grid;
+  gap: 8px;
+}
+
+.form-field label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.form-field__control {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #87978d;
+  border-radius: 4px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.form-field__control:focus-visible {
+  border-color: var(--color-green);
+}
+
+.form-field__control[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.form-field__error {
+  color: var(--color-error);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.form-message {
+  padding: 12px 16px;
+  border: 1px solid var(--color-error);
+  border-radius: 4px;
+  background: var(--color-error-surface);
+  color: var(--color-error);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .hero__scroll {
   display: flex;
   width: fit-content;
@@ -232,7 +331,7 @@ a:focus-visible {
   gap: 12px;
   margin-top: 50px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   text-decoration: none;
 }
 
@@ -293,10 +392,6 @@ a:focus-visible {
   box-shadow: 0 18px 54px rgb(23 47 43 / 8%);
 }
 
-.hero-note .eyebrow {
-  font-size: 9px;
-}
-
 .hero-note h2 {
   margin: 20px 0 12px;
   font-size: clamp(19px, 2.2vw, 25px);
@@ -306,7 +401,6 @@ a:focus-visible {
 
 .hero-note > p:last-child {
   margin: 0;
-  font-size: 12px;
   line-height: 1.65;
 }
 
@@ -316,7 +410,7 @@ a:focus-visible {
   bottom: 1%;
   margin: 0;
   color: #5a705e;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -351,7 +445,7 @@ a:focus-visible {
   max-width: 390px;
   margin: 0 0 4px;
   color: var(--color-muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.75;
 }
 
@@ -373,8 +467,8 @@ a:focus-visible {
 }
 
 .learning-card__number {
-  color: #78877e;
-  font-size: 10px;
+  color: var(--color-step-number);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -398,7 +492,6 @@ a:focus-visible {
 
 .learning-card .eyebrow {
   margin-bottom: 10px;
-  font-size: 9px;
 }
 
 .learning-card h3 {
@@ -412,7 +505,7 @@ a:focus-visible {
   max-width: 310px;
   margin: 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -445,7 +538,7 @@ a:focus-visible {
   max-width: 620px;
   margin: 20px 0 22px;
   color: #c5d1c9;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.75;
 }
 
@@ -454,7 +547,7 @@ a:focus-visible {
   align-items: center;
   gap: 12px;
   color: var(--color-lime);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -480,9 +573,9 @@ a:focus-visible {
 
 .about__seal small {
   margin-top: 6px;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.1px;
   text-transform: uppercase;
 }
 
@@ -518,7 +611,7 @@ a:focus-visible {
 .site-footer__inner > a:last-child {
   margin: 0;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -547,7 +640,7 @@ a:focus-visible {
   }
 
   .main-nav a {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .hero__inner {
@@ -594,8 +687,17 @@ a:focus-visible {
     width: calc(100% - 32px);
   }
 
-  .header-cta {
-    font-size: 11px;
+  .header-actions {
+    gap: 12px;
+  }
+
+  .header-actions a {
+    font-size: 12px;
+  }
+
+  .header-actions__register {
+    min-height: 38px;
+    padding-inline: 12px;
   }
 
   .brand__mark {
@@ -622,8 +724,9 @@ a:focus-visible {
 
   .hero-art__caption {
     right: 0;
-    bottom: -3%;
-    font-size: 7px;
+    bottom: 0;
+    max-width: 100%;
+    text-align: right;
   }
 
   .section-heading h2,
@@ -637,8 +740,8 @@ a:focus-visible {
   }
 
   .about__seal {
-    width: 132px;
-    height: 132px;
+    width: 148px;
+    height: 148px;
   }
 
   .site-footer__inner {

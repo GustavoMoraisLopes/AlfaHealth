@@ -2,6 +2,10 @@
 
 Aplicação web desenvolvida com React e Vite. O ponto de entrada está em `src/main.jsx`; a página inicial e os estilos globais estão em `src/App.jsx` e `src/styles.css`.
 
+## Rotas
+
+A navegação usa React Router. A página inicial está em `/`, enquanto `/login` e `/registo` já estão disponíveis para implementação futura. Todas partilham o cabeçalho e o rodapé.
+
 ## Executar localmente
 
 Requer Node.js e npm.
