@@ -115,7 +115,9 @@ CREATE TABLE users (
     name              VARCHAR(100) NOT NULL,
     gender_id         INTEGER      NOT NULL
                       REFERENCES genders(id)     ON DELETE RESTRICT,
-    schoolyear_id     INTEGER      NOT NULL
+    -- Pode ser NULL: o admin e o manager não são alunos, por isso não têm ano de escolaridade.
+    -- No registo de um aluno o ano é obrigatório (validado na API).
+    schoolyear_id     INTEGER
                       REFERENCES schoolyears(id) ON DELETE RESTRICT,
     birth_date        DATE         NOT NULL,
     -- DEFAULT 1 = PT: o seed.sql tem de inserir o PT como primeiro idioma.
