@@ -20,7 +20,7 @@ Este dicionário acompanha o Modelo Relacional v1.1 usado no projeto. Os nomes d
 | `schoolyear_id` | —* | FK → `schoolyears.id` | Ano de escolaridade indicado no perfil. |
 | `birth_date` | —* |  | Data de nascimento, usada para determinar menoridade. |
 | `language_id` | —* | FK → `languages.id` | Idioma preferido. O MRD indica PT como valor por omissão. |
-| `email` | —* |  | Endereço de email do utilizador. |
+| `email` | —* | UNIQUE (sem contar maiúsculas) | Endereço de email do utilizador. Não pode haver dois emails iguais, mesmo com maiúsculas diferentes (índice único em `lower(email)`). |
 | `img_url` | —* |  | URL da imagem do utilizador. |
 | `email_verified_at` | —* | NULL permitido | Data/hora de confirmação do email; fica NULL enquanto o email não for confirmado. |
 | `password` | —* |  | Palavra-passe da conta. O requisito do projeto exige que seja guardada de forma segura. |
@@ -230,6 +230,8 @@ Este dicionário acompanha o Modelo Relacional v1.1 usado no projeto. Os nomes d
 | `correct` | —* |  | Indica se a resposta é considerada correta. |
 | `qastate_id` | —* | FK → `qastates.id` | Estado da resposta. |
 
+**Regra:** `UNIQUE(id, question_id)`, usado pela FK composta de `attempt_answers`.
+
 ### `quiz_attempts`
 
 | Campo | Tipo | Chave / relação | Significado |
@@ -251,10 +253,10 @@ Este dicionário acompanha o Modelo Relacional v1.1 usado no projeto. Os nomes d
 | `id` | —* | PK | Identificador do registo de resposta. |
 | `quiz_attempt_id` | —* | FK → `quiz_attempts.id` | Tentativa a que pertence a resposta. |
 | `question_id` | —* | FK → `questions.id` | Pergunta respondida ou deixada em branco. |
-| `answer_id` | —* | FK → `answers.id`, NULL permitido | Resposta escolhida. Fica NULL quando a pergunta é deixada em branco; essa resposta conta como errada. |
+| `answer_id` | —* | FK composta (`answer_id`, `question_id`) → `answers(id, question_id)`, NULL permitido | Resposta escolhida. Fica NULL quando a pergunta é deixada em branco; essa resposta conta como errada. |
 | `is_correct` | —* |  | Resultado de correção guardado na submissão, preservando o histórico. |
 
-**Regra indicada no MRD:** `UNIQUE(quiz_attempt_id, question_id)`. A coerência entre `question_id` e `answer_id` é validada no backend.
+**Regra indicada no MRD:** `UNIQUE(quiz_attempt_id, question_id)`. A base de dados garante que `answer_id` pertence a `question_id`, através da FK composta. Quando `answer_id` é NULL (pergunta em branco), a FK não é verificada.
 
 ## Inscrições e conclusão de formações
 
