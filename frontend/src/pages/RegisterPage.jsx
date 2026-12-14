@@ -171,7 +171,11 @@ export default function RegisterPage({ onSubmit }) {
     setIsSubmitting(true);
     try {
       const { privacyAccepted, ...registrationData } = form;
-      await (onSubmit || registerAccount)({ ...registrationData, privacy_accepted: privacyAccepted });
+      await (onSubmit || registerAccount)({
+        ...registrationData,
+        privacy_accepted: privacyAccepted,
+        language_code: language,
+      });
       sessionStorage.setItem("alfas_pending_email", form.email);
       setSubmitted(true);
     } catch (submitError) {
