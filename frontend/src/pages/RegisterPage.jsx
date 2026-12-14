@@ -38,6 +38,7 @@ const copy = {
     guardianIntro: "Esta etapa aplica-se a contas de menores de 18 anos. A conta só fica ativa depois da confirmação do consentimento.",
     guardianName: "Nome do encarregado", fullName: "Nome completo", guardianEmail: "Email do encarregado",
     guardianHelp: "Usaremos estes dados apenas para pedir e registar o consentimento.",
+    guardianSameEmail: "O email do encarregado tem de ser diferente do email do aluno.",
     sendRequest: "Enviar pedido de consentimento", sending: "A enviar pedido…", sent: "Pedido enviado.",
     guardianSent: "Enviámos um email ao teu encarregado com um link para confirmar o consentimento. A conta fica pendente até à confirmação.",
     emailStep: "CONFIRMAÇÃO DE EMAIL", verifyButton: "Confirmar email", verifying: "A confirmar…",
@@ -49,6 +50,7 @@ const copy = {
     consentStep: "CONSENTIMENTO PARENTAL", consentTitle: "Confirmar consentimento",
     consentText: "Confirma apenas se reconheces o pedido de consentimento para a conta do aluno.",
     consentFor: "Pedido de consentimento para:", requestExpires: "O pedido expira em:",
+    localTime: "hora local",
     consentLoading: "A carregar os dados do pedido…", consentLoadError: "Este pedido não existe ou já expirou.",
     consentButton: "Confirmar consentimento", consenting: "A confirmar…", consentSuccess: "Consentimento confirmado. A conta está ativa.",
     backHome: "Voltar ao início", formUnavailable: "Não foi possível contactar o servidor. Tenta novamente.",
@@ -73,6 +75,7 @@ const copy = {
     guardianIntro: "This step applies to accounts for people under 18. The account is activated only after consent is confirmed.",
     guardianName: "Guardian name", fullName: "Full name", guardianEmail: "Guardian email",
     guardianHelp: "We will use these details only to request and record consent.",
+    guardianSameEmail: "The guardian's email must be different from the student's email.",
     sendRequest: "Send consent request", sending: "Sending request…", sent: "Request sent.",
     guardianSent: "We emailed your guardian a link to confirm consent. The account remains pending until confirmation.",
     emailStep: "EMAIL CONFIRMATION", verifyButton: "Confirm email", verifying: "Confirming…",
@@ -84,6 +87,7 @@ const copy = {
     consentStep: "PARENTAL CONSENT", consentTitle: "Confirm consent",
     consentText: "Only confirm if you recognise the consent request for the student’s account.",
     consentFor: "Consent request for:", requestExpires: "Request expires:",
+    localTime: "local time",
     consentLoading: "Loading request details…", consentLoadError: "This request does not exist or has expired.",
     consentButton: "Confirm consent", consenting: "Confirming…", consentSuccess: "Consent confirmed. The account is active.",
     backHome: "Back to home", formUnavailable: "Could not reach the server. Please try again.",
@@ -354,6 +358,7 @@ export function GuardianConsentDetails() {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const registrationToken = sessionStorage.getItem("alfas_registration_token");
+  const studentEmail = sessionStorage.getItem("alfas_pending_email") || "";
 
   function updateGuardian(event) {
     const { name, value } = event.target;
@@ -365,8 +370,16 @@ export function GuardianConsentDetails() {
 
   async function handleGuardianSubmit(event) {
     event.preventDefault();
+    setError("");
+    setFieldError("");
+    setGuardianError("");
     if (!registrationToken) {
       setError(t.verifyError);
+      return;
+    }
+    if (studentEmail && guardian.email.trim().toLowerCase() === studentEmail.trim().toLowerCase()) {
+      setFieldError("guardian_email");
+      setGuardianError(t.guardianSameEmail);
       return;
     }
     setIsSubmitting(true);
@@ -464,7 +477,7 @@ export function ParentalConsentPage() {
           {loadingDetails && <p className="field-help" role="status">{t.consentLoading}</p>}
           {details && <div className="consent-request-details">
             <p><strong>{t.consentFor}</strong> {details.student_name}</p>
-            <p><strong>{t.requestExpires}</strong> {new Date(details.expires_at).toLocaleString(language === "pt" ? "pt-PT" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC</p>
+            <p><strong>{t.requestExpires}</strong> {new Date(details.expires_at).toLocaleString(language === "pt" ? "pt-PT" : "en-GB", { dateStyle: "medium", timeStyle: "short" })} ({t.localTime})</p>
           </div>}
           {detailsFailed && <p className="form-message form-error" role="alert">{t.consentLoadError}</p>}
           {!token && <p className="form-message form-error" role="alert">{t.consentLoadError}</p>}
