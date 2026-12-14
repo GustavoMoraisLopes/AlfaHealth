@@ -16,7 +16,7 @@ Este módulo implementa o fluxo do A008: registo, confirmação de email e, para
 
 | Método e rota | Função |
 |---|---|
-| `POST /api/register` | Valida os dados, guarda a palavra-passe com bcrypt e cria a conta em `PendenteEmail`. |
+| `POST /api/register` | Valida os dados, guarda a palavra-passe com bcrypt, persiste o idioma (`pt`/`en`) e cria a conta em `PendenteEmail`. |
 | `POST /api/register/resend-verification` | Pede outro link de confirmação sem revelar se o email tem uma conta. |
 | `POST /api/register/verify-email` | Confirma o email. Adultos passam a `Ativo`; menores seguem para a etapa de dados do encarregado. |
 | `POST /api/register/guardian-details` | Cria o pedido de consentimento, guarda apenas o hash do token e envia o link ao encarregado. |
