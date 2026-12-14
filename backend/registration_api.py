@@ -209,7 +209,7 @@ def create_registration_blueprint():
                     state_id = _lookup_id(cursor, "userstates", "state", "PendenteEmail")
                     gender_id = _lookup_id(cursor, "genders", "gender", gender)
                     schoolyear_id = _lookup_id(cursor, "schoolyears", "schoolyear", schoolyear)
-                    language_id = _lookup_id(cursor, "languages", "code", language_code)
+                    language_id = _lookup_id(cursor, "languages", "code", language_code.upper())
                     role_id = _lookup_id(cursor, "roles", "name", "UtilizadorRegistado")
                     if not all((state_id, gender_id, schoolyear_id, language_id, role_id)):
                         current_app.logger.error("Dados de referência em falta; confirma database/seed.sql.")
