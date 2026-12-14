@@ -10,6 +10,8 @@ Este módulo implementa o fluxo do A008: registo, confirmação de email e, para
 4. Copiar `.env.example` para `.env` e definir `DATABASE_URL` e `SECRET_KEY`. Sem SMTP configurado, os links de confirmação aparecem no log do Flask para demonstração local.
 5. Iniciar com `flask --app registration_api:create_app run --port 5000`.
 
+`MINIMUM_REGISTRATION_AGE` é obrigatório em produção e está definido como 11 anos, conforme decisão da equipa.
+
 ## Endpoints
 
 | Método e rota | Função |
@@ -23,9 +25,9 @@ Este módulo implementa o fluxo do A008: registo, confirmação de email e, para
 
 O módulo é uma aplicação Flask autónoma para desenvolvimento da B010. Para integrar com a aplicação partilhada da B020, registar o blueprint em `app.py` e consolidar as dependências em `requirements.txt`.
 
-## Valores ainda a confirmar
+## Notas de operação
 
-- O prazo inicial do pedido de consentimento está configurado como 7 dias de desenvolvimento em `PARENTAL_CONSENT_TTL_DAYS`; a equipa ainda deve aprovar um valor.
+- O pedido inicial de consentimento parental expira após 7 dias (`PARENTAL_CONSENT_TTL_DAYS`). Os 30 dias definidos no projeto aplicam-se à obtenção de novo consentimento após revogação.
 - A eliminação de pedidos expirados tem um comando Flask (`cleanup-expired-consents`). Em execução real, deve ser agendado para correr periodicamente. A conta sem dados do encarregado expira após o prazo de `GUARDIAN_DETAILS_TTL_HOURS`.
 - `users` não tem `created_at`; por isso, o modelo atual não permite apagar automaticamente contas que nunca confirmaram o email.
 - A confirmação da caixa de privacidade é validada na API, mas o modelo atual não tem um campo onde guardar a data dessa confirmação.

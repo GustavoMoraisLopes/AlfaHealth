@@ -17,6 +17,7 @@ import smtplib
 from datetime import date, datetime, timezone
 from email.message import EmailMessage
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 import bcrypt
 import psycopg
@@ -403,14 +404,21 @@ def create_registration_blueprint():
                 with connection.cursor() as cursor:
                     _cleanup_expired_requests(cursor)
                     cursor.execute(
-                        """SELECT birth_date, email_verified_at FROM users
+                        """SELECT email, birth_date, email_verified_at FROM users
                            WHERE id = %s AND userstate_id = (SELECT id FROM userstates WHERE state = 'PendenteConsentimento')
                            FOR UPDATE""",
                         (user_id,),
                     )
                     user = cursor.fetchone()
-                    if not user or not user[1] or _calculate_age(user[0]) >= 18:
+                    if not user or not user[2] or _calculate_age(user[1]) >= 18:
                         return _json_error("registration_not_pending", "Esta conta já não aguarda consentimento parental.", 409)
+                    if guardian_email == user[0].strip().lower():
+                        return _json_error(
+                            "guardian_email_matches_student",
+                            "O email do encarregado tem de ser diferente do email do aluno.",
+                            400,
+                            "guardian_email",
+                        )
                     cursor.execute(
                         "SELECT 1 FROM parental_consents WHERE user_id = %s AND consented_at IS NULL AND expires_at > now()",
                         (user_id,),
@@ -432,12 +440,13 @@ def create_registration_blueprint():
             return _json_error("consent_request_unavailable", "Não foi possível criar o pedido. Tenta novamente.", 503)
 
         link = _frontend_link("/registo/confirmar-consentimento", consent_token)
-        expiry_utc = expires_at.astimezone(timezone.utc)
+        expiry_local = expires_at.astimezone(ZoneInfo("Europe/Lisbon"))
+        expiry_display = f"{expiry_local:%d/%m/%Y às %H:%M} (hora de Portugal continental)"
         try:
             _send_email(
                 guardian_email,
                 "Pedido de consentimento parental — ALFAS",
-                f"Olá {guardian_name},\n\nFoi pedido consentimento para ativar a conta de {student_name}.\nConfirma apenas se reconheces o pedido: {link}\n\nO pedido expira em {expiry_utc:%d/%m/%Y %H:%M UTC}.",
+                f"Olá {guardian_name},\n\nFoi pedido consentimento para ativar a conta de {student_name}.\nConfirma apenas se reconheces o pedido: {link}\n\nO pedido expira em {expiry_display}.",
             )
         except Exception:
             current_app.logger.exception("O pedido foi criado, mas o email ao encarregado não foi enviado.")
@@ -534,45 +543,17 @@ def create_app(test_config=None):
     app = Flask(__name__)
     environment = os.getenv("ALFAS_ENV", "development")
     secret_key = os.getenv("SECRET_KEY")
+    minimum_age_value = os.getenv("MINIMUM_REGISTRATION_AGE")
     if not secret_key and environment == "production":
         raise RuntimeError("SECRET_KEY tem de estar configurado em produção.")
+    if environment == "production" and not minimum_age_value:
+        raise RuntimeError("MINIMUM_REGISTRATION_AGE tem de ser definido e aprovado antes da produção.")
+    try:
+        minimum_registration_age = int(minimum_age_value or "11")
+    except ValueError as error:
+        raise RuntimeError("MINIMUM_REGISTRATION_AGE tem de ser um número inteiro.") from error
+    if not 1 <= minimum_registration_age < 18:
+        raise RuntimeError("MINIMUM_REGISTRATION_AGE tem de estar entre 1 e 17.")
 
     app.config.from_mapping(
-        ENVIRONMENT=environment,
-        SECRET_KEY=secret_key or secrets.token_urlsafe(32),
-        DATABASE_URL=os.getenv("DATABASE_URL"),
-        FRONTEND_URL=os.getenv("FRONTEND_URL", "http://localhost:5173"),
-        EMAIL_FROM=os.getenv("EMAIL_FROM", "noreply@alfas.local"),
-        SMTP_HOST=os.getenv("SMTP_HOST"),
-        SMTP_PORT=int(os.getenv("SMTP_PORT", "587")),
-        SMTP_USERNAME=os.getenv("SMTP_USERNAME"),
-        SMTP_PASSWORD=os.getenv("SMTP_PASSWORD"),
-        SMTP_USE_TLS=os.getenv("SMTP_USE_TLS", "true").lower() == "true",
-        EMAIL_VERIFICATION_TTL_SECONDS=int(os.getenv("EMAIL_VERIFICATION_TTL_HOURS", "24")) * 3600,
-        GUARDIAN_DETAILS_TTL_SECONDS=int(os.getenv("GUARDIAN_DETAILS_TTL_HOURS", "24")) * 3600,
-        # Proposed default only; the team has not set the initial-request period yet.
-        PARENTAL_CONSENT_TTL_DAYS=int(os.getenv("PARENTAL_CONSENT_TTL_DAYS", "7")),
-    )
-    if test_config:
-        app.config.update(test_config)
-
-    @app.after_request
-    def add_local_cors_headers(response):
-        allowed_origin = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
-        if request.headers.get("Origin") == allowed_origin:
-            response.headers["Access-Control-Allow-Origin"] = allowed_origin
-            response.headers["Vary"] = "Origin"
-            response.headers["Access-Control-Allow-Headers"] = "Content-Type"
-            response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
-        return response
-
-    app.register_blueprint(create_registration_blueprint())
-
-    @app.cli.command("cleanup-expired-consents")
-    def cleanup_expired_consents_command():
-        """Delete accounts whose initial parental-consent request has expired."""
-        with _db_connection() as connection, connection.cursor() as cursor:
-            deleted = _cleanup_expired_requests(cursor)
-        print(f"Contas pendentes expiradas apagadas: {deleted}")
-
-    return app
+        ENS
