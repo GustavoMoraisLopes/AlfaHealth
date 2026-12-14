@@ -30,6 +30,7 @@ from psycopg.errors import UniqueViolation
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 ALLOWED_GENDERS = {"Masculino", "Feminino", "Outro", "PrefiroNãoDizer"}
 ALLOWED_SCHOOL_YEARS = {f"{year}.º ano" for year in range(7, 13)}
+ALLOWED_LANGUAGES = {"pt", "en"}
 
 
 def _json_error(code: str, message: str, status: int, field: str | None = None):
@@ -164,6 +165,8 @@ def create_registration_blueprint():
         birth_date = _parse_birth_date(data.get("birth_date"))
         gender = data.get("gender")
         schoolyear = data.get("schoolyear")
+        language_code = data.get("language_code", "pt")
+        language_code = language_code.strip().lower() if isinstance(language_code, str) else ""
 
         if not name or len(name) > 100:
             return _json_error("invalid_name", "Indica um nome até 100 caracteres.", 400, "name")
@@ -187,6 +190,8 @@ def create_registration_blueprint():
             return _json_error("invalid_gender", "Seleciona uma opção de género válida.", 400, "gender")
         if schoolyear not in ALLOWED_SCHOOL_YEARS:
             return _json_error("invalid_schoolyear", "Seleciona um ano de escolaridade válido.", 400, "schoolyear")
+        if language_code not in ALLOWED_LANGUAGES:
+            return _json_error("invalid_language", "Seleciona português ou inglês.", 400)
         if data.get("privacy_accepted") is not True:
             return _json_error("privacy_required", "Confirma que leste a informação de privacidade.", 400, "privacy_accepted")
 
@@ -204,17 +209,18 @@ def create_registration_blueprint():
                     state_id = _lookup_id(cursor, "userstates", "state", "PendenteEmail")
                     gender_id = _lookup_id(cursor, "genders", "gender", gender)
                     schoolyear_id = _lookup_id(cursor, "schoolyears", "schoolyear", schoolyear)
+                    language_id = _lookup_id(cursor, "languages", "code", language_code)
                     role_id = _lookup_id(cursor, "roles", "name", "UtilizadorRegistado")
-                    if not all((state_id, gender_id, schoolyear_id, role_id)):
+                    if not all((state_id, gender_id, schoolyear_id, language_id, role_id)):
                         current_app.logger.error("Dados de referência em falta; confirma database/seed.sql.")
                         return _json_error("reference_data_missing", "A configuração inicial da base de dados está incompleta.", 503)
 
                     cursor.execute(
                         """INSERT INTO users
-                           (name, gender_id, schoolyear_id, birth_date, email, password, userstate_id)
-                           VALUES (%s, %s, %s, %s, %s, %s, %s)
+                           (name, gender_id, schoolyear_id, birth_date, email, password, userstate_id, language_id)
+                           VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                            RETURNING id""",
-                        (name, gender_id, schoolyear_id, birth_date, email, password_hash, state_id),
+                        (name, gender_id, schoolyear_id, birth_date, email, password_hash, state_id, language_id),
                     )
                     user_id = cursor.fetchone()[0]
                     cursor.execute("INSERT INTO role_user (role_id, user_id) VALUES (%s, %s)", (role_id, user_id))
