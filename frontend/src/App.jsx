@@ -1,4 +1,9 @@
 import { Link, Outlet, Route, Routes } from 'react-router-dom';
+import RegisterPage, {
+  EmailVerificationPage,
+  GuardianConsentDetails,
+  ParentalConsentPage,
+} from './pages/RegisterPage.jsx';
 
 const learningSteps = [
   {
@@ -177,9 +182,12 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="registo" element={null} />
         <Route path="login" element={null} />
       </Route>
+      <Route path="registo" element={<RegisterPage />} />
+      <Route path="registo/confirmar-email" element={<EmailVerificationPage />} />
+      <Route path="registo/encarregado" element={<GuardianConsentDetails />} />
+      <Route path="registo/confirmar-consentimento" element={<ParentalConsentPage />} />
     </Routes>
   );
 }

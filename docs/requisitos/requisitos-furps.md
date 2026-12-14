@@ -16,8 +16,8 @@ A plataforma ALFAS é uma aplicação web de literacia em saúde destinada a alu
 
 ### 3.1. Functionality (Funcionalidade)
 
-- RF01 — O sistema deve permitir o registo e a autenticação de utilizadores.
-- RF02 — O sistema deve permitir o pedido e o registo do consentimento parental antes da ativação da conta de um menor.
+- RF01 — O sistema deve permitir o registo e a autenticação de utilizadores. O registo só é aceite a partir dos 11 anos, porque há alunos que entram no 7.º ano com essa idade.
+- RF02 — O sistema deve permitir o pedido e o registo do consentimento parental antes da ativação da conta de um menor. O pedido enviado ao encarregado expira ao fim de 7 dias; se não for confirmado nesse prazo, a conta e os dados pessoais são apagados e o aluno tem de se registar de novo.
 - RF03 — O sistema deve permitir consultar webinars, workshops e outros recursos educativos.
 - RF04 — O sistema deve permitir a inscrição de utilizadores nos recursos.
 - RF05 — O sistema deve disponibilizar um questionário de diagnóstico associado a um recurso, com possibilidade de uma segunda tentativa.
@@ -65,7 +65,7 @@ A plataforma ALFAS é uma aplicação web de literacia em saúde destinada a alu
 - R+01 — O frontend deve ser desenvolvido em React.
 - R+02 — O backend deve ser desenvolvido em Python com Flask.
 - R+03 — A arquitetura prevista para o sistema é MVC.
-- R+04 — A base de dados prevista é MySQL ou SQL Server; a escolha final está por confirmar.
+- R+04 — A base de dados é PostgreSQL, aceite pelo docente na Sprint B.
 - R+05 — As palavras-passe devem ser armazenadas de forma segura.
 - R+06 — O tratamento de dados deve considerar o RGPD, com atenção especial aos dados de menores.
 
@@ -73,7 +73,7 @@ A plataforma ALFAS é uma aplicação web de literacia em saúde destinada a alu
 
 | ID | Fonte / justificação |
 |---|---|
-| RF01–RF02 | Enunciado do projeto: registo, autenticação e consentimento parental |
+| RF01–RF02 | Enunciado do projeto: registo, autenticação e consentimento parental. A idade mínima (11 anos) e o prazo do pedido (7 dias) foram decididos pela equipa na Sprint B. O prazo é mais curto do que os 30 dias do RF18 porque a conta ainda não tem progresso e, sem consentimento, os dados de um menor só devem ser guardados o tempo necessário (RGPD). |
 | RF03–RF07 | Enunciado do projeto: webinars/workshops e percurso de aprendizagem pré → materiais → pós |
 | RF08 | Modelo Relacional v1.1: `quiz_attempts` e `attempt_answers` |
 | RF09 | Enunciado do projeto: atribuição de badge e certificado com nota final ≥ 85% |
@@ -91,7 +91,6 @@ A plataforma ALFAS é uma aplicação web de literacia em saúde destinada a alu
 
 ## 5. Observações e Questões em Aberto
 
-- A equipa vai escolher MySQL ou SQL Server?
 - Que permissões terá cada perfil de utilizador?
 - Qual é a disponibilidade esperada e quanto tempo podem demorar as operações?
 - Quantos utilizadores simultâneos a plataforma deve suportar?

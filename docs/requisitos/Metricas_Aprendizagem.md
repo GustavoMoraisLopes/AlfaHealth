@@ -4,7 +4,7 @@
 
 O MRD liga cada questionário a um recurso e distingue os tipos Diagnóstico e Final. Assim, a comparação é feita por utilizador e recurso, usando a nota do diagnóstico e a nota final correspondentes. As notas (`quiz_attempts.grade`) estão na escala de 0 a 100.
 
-No diagnóstico, usa-se a primeira tentativa (`attempt_number = 1`): a segunda já pode refletir aprendizagem e não serve como ponto de partida. O questionário final permite uma tentativa (`quizzes.max_attempts = 1`). Só entram nos cálculos as tentativas submetidas, com `submitted_at` e `grade` preenchidos. Para calcular o ganho, têm de existir as duas notas do mesmo utilizador e recurso; sem esse par, o ganho fica por calcular.
+No diagnóstico, usa-se a primeira tentativa submetida, isto é, a primeira com `submitted_at` e `grade` preenchidos. Uma tentativa abandonada não conta para as estatísticas (RNF-R01); se a primeira tentativa for abandonada, considera-se a seguinte que tenha sido submetida. Como os materiais só são disponibilizados após o diagnóstico (RF06), essa tentativa continua a representar o conhecimento inicial do aluno. O questionário final permite uma tentativa (`quizzes.max_attempts = 1`). Para calcular o ganho, têm de existir as duas notas do mesmo utilizador e recurso; sem esse par, o ganho fica por calcular.
 
 As métricas são calculadas a partir dos registos da base de dados. Não se devem fixar resultados estatísticos no código.
 
@@ -12,7 +12,7 @@ As métricas são calculadas a partir dos registos da base de dados. Não se dev
 
 | Métrica | Cálculo / interpretação | Dados do MRD |
 |---|---|---|
-| Nota do diagnóstico | `grade` da tentativa `attempt_number = 1` do questionário do tipo Diagnóstico, se tiver sido submetida. | `quiz_attempts.grade`, `attempt_number`, `submitted_at`, `user_id`, `quiz_id`; `quizzes.quiztype_id`; `quiztypes.type`. |
+| Nota do diagnóstico | `grade` da primeira tentativa submetida do questionário do tipo Diagnóstico. | `quiz_attempts.grade`, `submitted_at`, `user_id`, `quiz_id`; `quizzes.quiztype_id`; `quiztypes.type`. |
 | Nota final | `grade` da tentativa submetida do questionário do tipo Final do mesmo recurso. | `quiz_attempts.grade`, `submitted_at`, `user_id`, `quiz_id`; `quizzes.quiztype_id`, `resource_id`; `quiztypes.type`. |
 | Ganho absoluto | `pós − pré`, em pontos percentuais. Pode ser negativo se a nota final for inferior à inicial. | Notas de `quiz_attempts`, ligadas ao mesmo `user_id` e ao mesmo `resources.id` através de `quizzes.resource_id`. |
 | Ganho normalizado | `g = (pós − pré) / (100 − pré)`. Como o máximo da escala é 100, corresponde à fórmula geral `(pós − pré) / (máximo − pré)`. | As mesmas notas usadas no ganho absoluto. |
@@ -29,7 +29,7 @@ As métricas são calculadas a partir dos registos da base de dados. Não se dev
 
 ### Tentativas e notas
 
-Uma tentativa abandonada continua no modelo, mas não representa um resultado. Por isso, as estatísticas usam apenas registos com `submitted_at` e `grade` preenchidos. No diagnóstico seleciona-se `attempt_number = 1`, desde que tenha sido submetida; não se substitui por uma segunda tentativa se a primeira foi abandonada. No final, considera-se a tentativa submetida do questionário Final.
+Uma tentativa abandonada continua no modelo, mas não representa um resultado. Por isso, as estatísticas usam apenas registos com `submitted_at` e `grade` preenchidos. No diagnóstico seleciona-se a primeira tentativa submetida; se uma tentativa anterior tiver sido abandonada, usa-se a seguinte que tenha sido submetida. No final, considera-se a tentativa submetida do questionário Final.
 
 ### Ganho normalizado
 
