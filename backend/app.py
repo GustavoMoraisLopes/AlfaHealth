@@ -12,14 +12,17 @@ from flask import current_app, jsonify
 try: 
     from .database import get_db_connection
     from .registration_api import create_app as create_registration_app
+    from .stats_api import create_stats_blueprint
 except ImportError:  
     from database import get_db_connection
     from registration_api import create_app as create_registration_app
+    from stats_api import create_stats_blueprint
 
 
 def create_app(test_config=None):
     """Create the shared app, reusing B010 configuration and routes."""
     app = create_registration_app(test_config)
+    app.register_blueprint(create_stats_blueprint())  # B013–B015
 
     @app.get("/health")
     def health():
