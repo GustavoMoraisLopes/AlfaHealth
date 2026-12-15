@@ -131,6 +131,7 @@ textarea:focus-visible {
 }
 
 .main-nav a:hover,
+.main-nav a[aria-current="page"],
 .header-actions__login:hover,
 .site-footer a:hover {
   color: var(--color-green);
@@ -635,6 +636,7 @@ textarea:focus-visible {
   .main-nav {
     order: 3;
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px;
   }
