@@ -562,6 +562,9 @@ def create_app(test_config=None):
     minimum_age_value = os.getenv("MINIMUM_REGISTRATION_AGE")
     if not secret_key and environment == "production":
         raise RuntimeError("SECRET_KEY tem de estar configurado em produção.")
+    if secret_key and len(secret_key.encode("utf-8")) < 32:
+        if environment == "production":
+            raise RuntimeError("SECRET_KEY deve ter pelo menos 32 caracteres em produção.")
     if environment == "production" and not minimum_age_value:
         raise RuntimeError("MINIMUM_REGISTRATION_AGE tem de ser definido e aprovado antes da produção.")
     try:
@@ -591,6 +594,13 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
+
+    if not secret_key:
+        app.logger.warning(
+            "SECRET_KEY não está definida; será usada uma chave temporária que muda em cada reinício."
+        )
+    elif len(secret_key.encode("utf-8")) < 32:
+        app.logger.warning("SECRET_KEY deve ter pelo menos 32 caracteres.")
 
     @app.after_request
     def add_local_cors_headers(response):

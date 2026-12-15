@@ -46,6 +46,8 @@ O `app.py` reutiliza a configuração e as rotas do registo B010. A função de 
 
 Os tokens JWT são assinados com `SECRET_KEY` e expiram ao fim de `JWT_EXPIRATION_MINUTES` (60 por defeito).
 
+Em desenvolvimento, `SECRET_KEY` pode ser omitida, mas a aplicação gera uma chave temporária que muda em cada reinício e invalida os tokens anteriores. Em produção, `SECRET_KEY` é obrigatória e deve ter pelo menos 32 caracteres. Usa uma chave aleatória longa e estável, por exemplo gerada com `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+
 ## Estatísticas do dashboard (B013–B015)
 
 Estão em `stats_api.py`, registadas no `app.py`. Cada rota corre uma só query e devolve JSON.

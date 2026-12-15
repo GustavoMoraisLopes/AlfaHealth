@@ -56,17 +56,16 @@ def create_auth_blueprint():
                         """
                         SELECT u.id, u.name, u.email, u.password, us.state,
                                COALESCE(
-                                   (SELECT r.name
-                                      FROM role_user ru
-                                      JOIN roles r ON r.id = ru.role_id
-                                     WHERE ru.user_id = u.id
-                                     ORDER BY r.id
-                                     LIMIT 1),
-                                   ''
-                               ) AS role
+                                   array_agg(r.name ORDER BY r.id)
+                                   FILTER (WHERE r.id IS NOT NULL),
+                                   ARRAY[]::VARCHAR[]
+                               ) AS roles
                           FROM users u
                           JOIN userstates us ON us.id = u.userstate_id
+                          LEFT JOIN role_user ru ON ru.user_id = u.id
+                          LEFT JOIN roles r ON r.id = ru.role_id
                          WHERE lower(u.email) = %s
+                         GROUP BY u.id, u.name, u.email, u.password, us.state
                         """,
                         (email,),
                     )
@@ -79,7 +78,7 @@ def create_auth_blueprint():
         if user is None:
             return _json_error("invalid_credentials", "Email ou palavra-passe incorretos.", 401)
 
-        user_id, name, stored_email, password_hash, state, role = user
+        user_id, name, stored_email, password_hash, state, roles = user
         try:
             password_matches = bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
         except (AttributeError, ValueError):
@@ -96,9 +95,7 @@ def create_auth_blueprint():
         token = jwt.encode(
             {
                 "sub": str(user_id),
-                "name": name,
-                "email": stored_email,
-                "role": role,
+                "roles": roles,
                 "iat": now,
                 "exp": expires,
             },
@@ -114,7 +111,7 @@ def create_auth_blueprint():
                     "id": user_id,
                     "name": name,
                     "email": stored_email,
-                    "role": role,
+                    "roles": roles,
                 },
             }
         ), 200
