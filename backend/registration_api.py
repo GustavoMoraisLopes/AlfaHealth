@@ -587,6 +587,7 @@ def create_app(test_config=None):
         GUARDIAN_DETAILS_TTL_SECONDS=int(os.getenv("GUARDIAN_DETAILS_TTL_HOURS", "24")) * 3600,
         # Team-approved deadline for the initial parental-consent request.
         PARENTAL_CONSENT_TTL_DAYS=int(os.getenv("PARENTAL_CONSENT_TTL_DAYS", "7")),
+        JWT_EXPIRATION_MINUTES=int(os.getenv("JWT_EXPIRATION_MINUTES", "60")),
     )
     if test_config:
         app.config.update(test_config)
@@ -597,7 +598,7 @@ def create_app(test_config=None):
         if request.headers.get("Origin") == allowed_origin:
             response.headers["Access-Control-Allow-Origin"] = allowed_origin
             response.headers["Vary"] = "Origin"
-            response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+            response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
             response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
         return response
 

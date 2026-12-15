@@ -36,6 +36,16 @@ O endpoint não devolve a URL, credenciais ou detalhes internos da ligação.
 
 O `app.py` reutiliza a configuração e as rotas do registo B010. A função de ligação em `database.py` é partilhada pelo endpoint de saúde e pelo módulo de registo.
 
+## Autenticação (B011)
+
+`POST /api/login` recebe `{"email":"...","password":"..."}`.
+
+- Credenciais inválidas: `401` com `invalid_credentials`.
+- Conta cujo estado não é `Ativo`: `403` com `account_not_active`.
+- Login válido: `200` com `token`, `expires_in` e dados básicos do utilizador.
+
+Os tokens JWT são assinados com `SECRET_KEY` e expiram ao fim de `JWT_EXPIRATION_MINUTES` (60 por defeito).
+
 ## Estatísticas do dashboard (B013–B015)
 
 Estão em `stats_api.py`, registadas no `app.py`. Cada rota corre uma só query e devolve JSON.
