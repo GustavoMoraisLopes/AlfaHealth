@@ -26,6 +26,11 @@ from dotenv import load_dotenv
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from psycopg.errors import UniqueViolation
 
+try:  
+    from .database import get_db_connection
+except ImportError:
+    from database import get_db_connection
+
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 ALLOWED_GENDERS = {"Masculino", "Feminino", "Outro", "PrefiroNãoDizer"}
@@ -102,10 +107,7 @@ def _frontend_link(path: str, token: str):
 
 
 def _db_connection():
-    dsn = current_app.config.get("DATABASE_URL")
-    if not dsn:
-        raise RuntimeError("DATABASE_URL não está configurado.")
-    return psycopg.connect(dsn)
+    return get_db_connection()
 
 
 def _lookup_id(cursor, table: str, column: str, value: str):

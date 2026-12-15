@@ -5,10 +5,10 @@ Este módulo implementa o fluxo do A008: registo, confirmação de email e, para
 ## Preparar ambiente local
 
 1. Criar uma base PostgreSQL e executar `database/schema.sql`.
-2. Executar `database/seed.sql` quando estiver disponível. A API precisa dos valores de referência de géneros, anos escolares, estados e perfis.
-3. Na pasta `backend`, criar um ambiente virtual e instalar `requirements-b010.txt`.
+2. Executar `database/seed.sql` para carregar os valores de referência de géneros, anos escolares, estados e perfis.
+3. Na pasta `backend`, criar um ambiente virtual e instalar as dependências de `requirements.txt`.
 4. Copiar `.env.example` para `.env` e definir `DATABASE_URL` e `SECRET_KEY`. Sem SMTP configurado, os links de confirmação aparecem no log do Flask para demonstração local.
-5. Iniciar com `flask --app registration_api:create_app run --port 5000`.
+5. Iniciar com `flask --app app:create_app run --debug`.
 
 `MINIMUM_REGISTRATION_AGE` é obrigatório em produção e está definido como 11 anos, conforme decisão da equipa.
 
@@ -23,7 +23,7 @@ Este módulo implementa o fluxo do A008: registo, confirmação de email e, para
 | `POST /api/register/consent-details` | Mostra o nome do aluno e a validade do pedido associado ao token, sem o guardar em cache. |
 | `POST /api/register/confirm-consent` | Regista o consentimento e ativa a conta do menor. |
 
-O módulo é uma aplicação Flask autónoma para desenvolvimento da B010. Para integrar com a aplicação partilhada da B020, registar o blueprint em `app.py` e consolidar as dependências em `requirements.txt`.
+A API de registo está integrada como blueprint na aplicação Flask partilhada. Este README mantém a descrição dos endpoints específicos da B010.
 
 ## Notas de operação
 
