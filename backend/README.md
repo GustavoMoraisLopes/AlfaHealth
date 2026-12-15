@@ -35,3 +35,15 @@
 O endpoint não devolve a URL, credenciais ou detalhes internos da ligação.
 
 O `app.py` reutiliza a configuração e as rotas do registo B010. A função de ligação em `database.py` é partilhada pelo endpoint de saúde e pelo módulo de registo.
+
+## Estatísticas do dashboard (B013–B015)
+
+Estão em `stats_api.py`, registadas no `app.py`. Cada rota corre uma só query e devolve JSON.
+
+| Método e rota | US | Resposta com o `database/seed.sql` |
+|---|---|---|
+| `GET /api/stats/users` | B013 | `{"registados": 7, "ativos": 4}`: só conta o papel UtilizadorRegistado |
+| `GET /api/stats/resources` | B014 | `{"recursos_publicados": 3, "inscricoes": 7}`: as inscrições canceladas não contam |
+| `GET /api/stats/users/<id>/completed` | B015 | `{"user_id": 4, "recursos_concluidos": 2}` para a Beatriz; `404` se o utilizador não existir |
+
+Se a base de dados não estiver configurada ou acessível, as três rotas devolvem `503`.
