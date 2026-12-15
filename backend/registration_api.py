@@ -26,6 +26,11 @@ from dotenv import load_dotenv
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from psycopg.errors import UniqueViolation
 
+try:  
+    from .database import get_db_connection
+except ImportError:
+    from database import get_db_connection
+
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 ALLOWED_GENDERS = {"Masculino", "Feminino", "Outro", "PrefiroNãoDizer"}
@@ -102,14 +107,10 @@ def _frontend_link(path: str, token: str):
 
 
 def _db_connection():
-    dsn = current_app.config.get("DATABASE_URL")
-    if not dsn:
-        raise RuntimeError("DATABASE_URL não está configurado.")
-    return psycopg.connect(dsn)
+    return get_db_connection()
 
 
 def _lookup_id(cursor, table: str, column: str, value: str):
-    # Table/column values come only from the fixed allowlisted call sites below.
     cursor.execute(f"SELECT id FROM {table} WHERE {column} = %s", (value,))
     result = cursor.fetchone()
     return result[0] if result else None
@@ -252,7 +253,6 @@ def create_registration_blueprint():
         if not EMAIL_RE.fullmatch(email) or len(email) > 255:
             return _json_error("invalid_email", "Indica um endereço de email válido.", 400, "email")
 
-        # Return the same response for unknown and eligible addresses.
         email_to_send = None
         try:
             with _db_connection() as connection, connection.cursor() as cursor:

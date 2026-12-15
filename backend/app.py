@@ -1,0 +1,40 @@
+"""Shared Flask application entry point for ALFAS.
+
+Run from this directory with:
+    flask --app app:create_app run --debug
+"""
+
+from __future__ import annotations
+
+import psycopg
+from flask import current_app, jsonify
+
+try: 
+    from .database import get_db_connection
+    from .registration_api import create_app as create_registration_app
+except ImportError:  
+    from database import get_db_connection
+    from registration_api import create_app as create_registration_app
+
+
+def create_app(test_config=None):
+    """Create the shared app, reusing B010 configuration and routes."""
+    app = create_registration_app(test_config)
+
+    @app.get("/health")
+    def health():
+        """Report whether the service and its PostgreSQL connection are ready."""
+        try:
+            with get_db_connection() as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT 1")
+                    cursor.fetchone()
+        except RuntimeError:
+            return jsonify({"status": "unavailable", "database": "not_configured"}), 503
+        except psycopg.Error:
+            current_app.logger.exception("A verificação da base de dados falhou.")
+            return jsonify({"status": "unavailable", "database": "unavailable"}), 503
+
+        return jsonify({"status": "ok", "database": "connected"}), 200
+
+    return app
