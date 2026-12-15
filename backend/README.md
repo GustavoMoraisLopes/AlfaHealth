@@ -2,7 +2,7 @@
 
 ## Preparar o ambiente local
 
-1. Cria uma base de dados PostgreSQL e executa `database/schema.sql` a partir da raiz do repositório.
+1. Cria uma base de dados PostgreSQL local e, a partir da raiz do repositório, executa `database/schema.sql` e depois `database/seed.sql`.
 2. Na pasta `backend`, cria e ativa um ambiente virtual:
 
    ```bash
