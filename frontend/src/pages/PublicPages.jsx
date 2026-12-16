@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import './PublicPages.css';
 
 const resources = [
@@ -74,12 +74,14 @@ const activities = [
     title: 'Conversa aberta: stress e exames',
     description: 'Uma sessão de perguntas e respostas sobre o stress em época de exames.',
     area: 'Saúde Mental',
+    date: createSeedActivityDate(10, 15),
   },
   {
     type: 'Workshop',
     title: 'Desafio do pequeno-almoço',
     description: 'Uma atividade para observar os hábitos de pequeno-almoço ao longo da semana.',
     area: 'Alimentação Saudável',
+    date: createSeedActivityDate(25, 9),
   },
 ];
 
@@ -122,9 +124,36 @@ function normalizeText(value) {
     .toLocaleLowerCase('pt-PT');
 }
 
+function createSeedActivityDate(daysFromToday, hour) {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() + daysFromToday);
+  date.setHours(hour, 0, 0, 0);
+  return date;
+}
+
+function formatActivityDate(date) {
+  return new Intl.DateTimeFormat('pt-PT', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
 export function HealthAreasPage() {
   const [search, setSearch] = useState('');
-  const [selectedArea, setSelectedArea] = useState('Todas as áreas');
+  const [searchParams] = useSearchParams();
+  const requestedArea = searchParams.get('area');
+  const requestedAreaIsValid = healthAreas.some((area) => area.title === requestedArea);
+  const [selectedArea, setSelectedArea] = useState(
+    requestedAreaIsValid ? requestedArea : 'Todas as áreas',
+  );
+
+  useEffect(() => {
+    if (requestedAreaIsValid) setSelectedArea(requestedArea);
+  }, [requestedArea, requestedAreaIsValid]);
 
   const visibleResources = useMemo(() => {
     const query = normalizeText(search.trim());
@@ -151,7 +180,14 @@ export function HealthAreasPage() {
             <p className="eyebrow eyebrow--light"><span className="eyebrow__dot" /> Destaque da semana</p>
             <h2>Descobre o destaque desta semana</h2>
             <p>Conteúdo selecionado pela equipa ALFAS para explorares agora.</p>
-            <Link className="explore-highlight__link" to="#recurso-ansiedade-testes">
+            <Link
+              className="explore-highlight__link"
+              to="/explorar#recurso-ansiedade-testes"
+              onClick={() => {
+                setSearch('');
+                setSelectedArea('Todas as áreas');
+              }}
+            >
               Ver destaque <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -321,7 +357,7 @@ export function AgendaPage() {
       <PageIntro
         eyebrow="Participa"
         title="Agenda de webinars e workshops"
-        description="Consulta as atividades da ALFAS. As datas serão anunciadas quando estiverem confirmadas."
+        description="Consulta as atividades da ALFAS e vê quando acontecem."
       />
       <section className="public-section container" aria-label="Atividades disponíveis">
         <div className="agenda-toolbar">
@@ -352,7 +388,7 @@ export function AgendaPage() {
                 <path d="M9 25h46M21 8v11M43 8v11M19 33h5M30 33h5M41 33h5M19 43h5M30 43h5" />
               </svg>
             </div>
-            <p>As datas e horários serão publicados assim que estiverem definidos.</p>
+            <p>As datas e horários previstos estão indicados em cada atividade.</p>
           </aside>
           <div className="agenda-list" aria-live="polite">
             <h2>Próximas atividades</h2>
@@ -364,9 +400,16 @@ export function AgendaPage() {
                 <div className="activity-card__details">
                   <h3>{activity.title}</h3>
                   <p>{activity.description}</p>
-                  <p className="activity-card__meta">Data a anunciar <span aria-hidden="true">·</span> {activity.area}</p>
+                  <p className="activity-card__meta">
+                    <time dateTime={activity.date.toISOString()}>{formatActivityDate(activity.date)}</time>
+                    <span aria-hidden="true"> · </span>
+                    {activity.area}
+                  </p>
                 </div>
-                <Link to="/explorar" aria-label={`Explorar recursos sobre ${activity.area}`}>
+                <Link
+                  to={`/explorar?area=${encodeURIComponent(activity.area)}`}
+                  aria-label={`Explorar recursos sobre ${activity.area}`}
+                >
                   Ver tema <span aria-hidden="true">→</span>
                 </Link>
               </article>

@@ -59,11 +59,11 @@
   gap: 24px;
   padding: clamp(24px, 5vw, 48px);
   background: var(--color-green-dark);
-  color: #fff;
+  color: var(--color-white);
 }
 
 .explore-highlight .eyebrow {
-  color: #c2d998;
+  color: var(--color-green-highlight);
 }
 
 .explore-highlight h2 {
@@ -74,7 +74,7 @@
 
 .explore-highlight > div > p:not(.eyebrow) {
   margin: 0;
-  color: #d3ded5;
+  color: var(--color-green-highlight-muted);
   font-size: 15px;
   line-height: 1.65;
 }
@@ -101,7 +101,7 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 4px;
-  background: #245c4b;
+  background: var(--color-green);
   color: var(--color-lime);
   font-size: 48px;
   font-weight: 300;
@@ -154,15 +154,15 @@
   display: grid;
   min-height: 150px;
   place-items: center;
-  background: #e6edda;
+  background: var(--color-green-soft);
 }
 
 .resource-card__art--2 {
-  background: #e8edd8;
+  background: var(--color-green-soft-alt);
 }
 
 .resource-card__art--3 {
-  background: #e1ece4;
+  background: var(--color-green-soft-cool);
 }
 
 .resource-card__art span {
@@ -172,7 +172,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--color-green);
-  color: #fff;
+  color: var(--color-white);
   font-size: 22px;
 }
 
@@ -190,7 +190,7 @@
 .resource-card__labels span {
   padding: 5px 9px;
   border-radius: 999px;
-  background: #f1f5e8;
+  background: var(--color-green-surface);
   color: var(--color-green);
   font-size: 12px;
   font-weight: 700;
@@ -269,7 +269,7 @@
 }
 
 .area-summary__item.is-selected {
-  background: #f1f5e8;
+  background: var(--color-green-surface);
 }
 
 .area-summary__orb {
@@ -278,7 +278,7 @@
   height: 42px;
   place-items: center;
   border-radius: 50%;
-  background: #e6edda;
+  background: var(--color-green-soft);
   color: var(--color-green);
   font-size: 17px;
   font-weight: 700;
@@ -320,9 +320,9 @@
   place-items: center;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 50%, #d6ed83 0 18%, transparent 18.5%),
-    radial-gradient(circle at 50% 50%, #e6edda 0 38%, transparent 38.5%),
-    #f0f2df;
+    radial-gradient(circle at 50% 50%, var(--color-lime) 0 18%, transparent 18.5%),
+    radial-gradient(circle at 50% 50%, var(--color-green-soft) 0 38%, transparent 38.5%),
+    var(--color-warm-surface);
 }
 
 .news-feature__art span {
@@ -330,7 +330,7 @@
   width: 88px;
   height: 88px;
   place-items: center;
-  border: 1px solid rgb(36 92 75 / 40%);
+  border: 1px solid var(--color-green-border-translucent);
   border-radius: 50%;
   color: var(--color-green);
   font-size: 13px;
@@ -399,15 +399,15 @@
   display: block;
   height: 120px;
   margin: 0 -22px 22px;
-  background: #e6edda;
+  background: var(--color-green-soft);
 }
 
 .news-card__art--2 {
-  background: #e9eee2;
+  background: var(--color-neutral-soft);
 }
 
 .news-card__art--3 {
-  background: #f0f2df;
+  background: var(--color-warm-surface);
 }
 
 .news-card .eyebrow {
@@ -457,7 +457,7 @@
 .agenda-filter.is-selected {
   border-color: var(--color-green);
   background: var(--color-green);
-  color: #fff;
+  color: var(--color-white);
 }
 
 .agenda-content {
@@ -470,7 +470,7 @@
   min-height: 330px;
   padding: 26px;
   border: 1px solid var(--color-border);
-  background: #f1f5e8;
+  background: var(--color-green-surface);
 }
 
 .agenda-calendar__symbol {
@@ -479,7 +479,7 @@
   height: 112px;
   place-items: center;
   margin: 32px auto 24px;
-  border: 1px solid #c9d8bd;
+  border: 1px solid var(--color-green-border-soft);
   border-radius: 4px;
   background: var(--color-paper);
   color: var(--color-green);
@@ -525,7 +525,7 @@
   width: fit-content;
   padding: 7px 10px;
   border-radius: 999px;
-  background: #e6edda;
+  background: var(--color-green-soft);
   color: var(--color-green);
   font-size: 12px;
   font-weight: 800;
@@ -534,7 +534,7 @@
 }
 
 .activity-card__type--workshop {
-  background: #f0f2df;
+  background: var(--color-warm-surface);
 }
 
 .activity-card h3 {
@@ -579,11 +579,11 @@
   margin-bottom: 72px;
   padding: 28px;
   background: var(--color-green-dark);
-  color: #fff;
+  color: var(--color-white);
 }
 
 .public-crosslinks .eyebrow {
-  color: #c2d998;
+  color: var(--color-green-highlight);
 }
 
 .public-crosslinks h2 {

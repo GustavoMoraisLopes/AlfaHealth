@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import RegisterPage, {
   EmailVerificationPage,
   GuardianConsentDetails,
@@ -170,6 +171,17 @@ function HomePage() {
 }
 
 function Layout() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!location.hash) return;
+
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }, [location.pathname, location.search, location.hash]);
+
   return (
     <>
       <a className="skip-link" href="#conteudo">Saltar para o conteúdo</a>
