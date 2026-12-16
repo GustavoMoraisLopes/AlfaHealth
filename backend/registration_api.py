@@ -562,6 +562,9 @@ def create_app(test_config=None):
     minimum_age_value = os.getenv("MINIMUM_REGISTRATION_AGE")
     if not secret_key and environment == "production":
         raise RuntimeError("SECRET_KEY tem de estar configurado em produção.")
+    if secret_key and len(secret_key.encode("utf-8")) < 32:
+        if environment == "production":
+            raise RuntimeError("SECRET_KEY deve ter pelo menos 32 caracteres em produção.")
     if environment == "production" and not minimum_age_value:
         raise RuntimeError("MINIMUM_REGISTRATION_AGE tem de ser definido e aprovado antes da produção.")
     try:
@@ -587,9 +590,17 @@ def create_app(test_config=None):
         GUARDIAN_DETAILS_TTL_SECONDS=int(os.getenv("GUARDIAN_DETAILS_TTL_HOURS", "24")) * 3600,
         # Team-approved deadline for the initial parental-consent request.
         PARENTAL_CONSENT_TTL_DAYS=int(os.getenv("PARENTAL_CONSENT_TTL_DAYS", "7")),
+        JWT_EXPIRATION_MINUTES=int(os.getenv("JWT_EXPIRATION_MINUTES", "60")),
     )
     if test_config:
         app.config.update(test_config)
+
+    if not secret_key:
+        app.logger.warning(
+            "SECRET_KEY não está definida; será usada uma chave temporária que muda em cada reinício."
+        )
+    elif len(secret_key.encode("utf-8")) < 32:
+        app.logger.warning("SECRET_KEY deve ter pelo menos 32 caracteres.")
 
     @app.after_request
     def add_local_cors_headers(response):
@@ -597,7 +608,7 @@ def create_app(test_config=None):
         if request.headers.get("Origin") == allowed_origin:
             response.headers["Access-Control-Allow-Origin"] = allowed_origin
             response.headers["Vary"] = "Origin"
-            response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+            response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
             response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
         return response
 
