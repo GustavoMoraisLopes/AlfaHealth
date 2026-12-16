@@ -9,6 +9,8 @@ import {
   verifyRegistrationEmail,
 } from "./registrationApi.js";
 import "./RegisterPage.css";
+import logoUrl from "../assets/alfas-logo.svg";
+import AreaIcon, { areaClass, areaSlug } from "../components/AreaIcon.jsx";
 
 const genderOptions = [
   { value: "Masculino", pt: "Masculino", en: "Male" },
@@ -55,6 +57,12 @@ const copy = {
     consentButton: "Confirmar consentimento", consenting: "A confirmar…", consentSuccess: "Consentimento confirmado. A conta está ativa.",
     backHome: "Voltar ao início", formUnavailable: "Não foi possível contactar o servidor. Tenta novamente.",
     footer: "© 2026 ALFAS · Literacia em Saúde para Jovens",
+    sideTitle: "Aprende sobre saúde ao teu ritmo.",
+    sidePoints: [
+      "Recursos sobre saúde mental, alimentação e sono.",
+      "Workshops e webinars pensados para jovens.",
+      "Acompanha o que já aprendeste.",
+    ],
   },
   en: {
     start: "GET STARTED", createAccount: "Create your account.",
@@ -92,6 +100,12 @@ const copy = {
     consentButton: "Confirm consent", consenting: "Confirming…", consentSuccess: "Consent confirmed. The account is active.",
     backHome: "Back to home", formUnavailable: "Could not reach the server. Please try again.",
     footer: "© 2026 ALFAS · Health Literacy for Young People",
+    sideTitle: "Learn about health at your own pace.",
+    sidePoints: [
+      "Resources on mental health, nutrition and sleep.",
+      "Workshops and webinars made for young people.",
+      "Keep track of what you have learned.",
+    ],
   },
 };
 
@@ -113,7 +127,7 @@ function PageFrame({ language, setLanguage, children }) {
     <main className="register-page" lang={language === "pt" ? "pt-PT" : "en"}>
       <header className="register-header">
         <Link className="brand" to="/" aria-label="ALFAS — página inicial">
-          <span className="brand-mark" aria-hidden="true">A</span><span>ALFAS</span>
+          <img className="brand-mark" src={logoUrl} alt="" width="28" height="28" /><span>ALFAS</span>
         </Link>
         <LanguageLinks language={language} onChange={setLanguage} />
       </header>
@@ -129,6 +143,37 @@ function LanguageLinks({ language, onChange }) {
       <button type="button" aria-pressed={language === "pt"} onClick={() => onChange("pt")}>PT</button>
       <button type="button" aria-pressed={language === "en"} onClick={() => onChange("en")}>EN</button>
     </nav>
+  );
+}
+
+const ASIDE_AREAS = ["Saúde Mental", "Alimentação Saudável", "Sono"];
+
+// Painel ao lado do formulário (só em ecrãs largos; no telemóvel fica escondido).
+function RegisterAside({ t }) {
+  return (
+    <aside className="register-aside">
+      <div className="register-aside__art" aria-hidden="true">
+        <span className="register-aside__ring" />
+        <img src={logoUrl} alt="" width="104" height="104" />
+        {ASIDE_AREAS.map((area) => (
+          <span className={`register-aside__bubble register-aside__bubble--${areaSlug(area)} ${areaClass(area)}`} key={area}>
+            <AreaIcon area={area} size={22} />
+          </span>
+        ))}
+      </div>
+      <h2>{t.sideTitle}</h2>
+      <ul>
+        {t.sidePoints.map((point) => (
+          <li key={point}>
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+              <circle cx="10" cy="10" r="10" />
+              <path d="M6 10.4l2.6 2.6L14 7.4" />
+            </svg>
+            {point}
+          </li>
+        ))}
+      </ul>
+    </aside>
   );
 }
 
@@ -218,68 +263,71 @@ export default function RegisterPage({ onSubmit }) {
 
   return (
     <PageFrame language={language} setLanguage={setLanguage}>
-      <section className="register-card" aria-labelledby="register-title">
-        <PageTitle eyebrow={t.start} title={t.createAccount} description={t.intro} id="register-title" />
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="name">{t.name}</label>
-          <input id="name" name="name" type="text" autoComplete="name" maxLength={100} placeholder={t.yourName} value={form.name} onChange={updateField} aria-invalid={invalid("name")} aria-describedby={describedBy("name")} required />
-          <FieldError name="name" />
+      <div className="register-layout">
+        <section className="register-card" aria-labelledby="register-title">
+          <PageTitle eyebrow={t.start} title={t.createAccount} description={t.intro} id="register-title" />
+          <form onSubmit={handleSubmit}>
+            <label htmlFor="name">{t.name}</label>
+            <input id="name" name="name" type="text" autoComplete="name" maxLength={100} placeholder={t.yourName} value={form.name} onChange={updateField} aria-invalid={invalid("name")} aria-describedby={describedBy("name")} required />
+            <FieldError name="name" />
 
-          <label htmlFor="email">{t.email}</label>
-          <input id="email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck="false" maxLength={255} placeholder="nome@exemplo.pt" value={form.email} onChange={updateField} aria-invalid={invalid("email")} aria-describedby={describedBy("email")} required />
-          <FieldError name="email" />
+            <label htmlFor="email">{t.email}</label>
+            <input id="email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck="false" maxLength={255} placeholder="nome@exemplo.pt" value={form.email} onChange={updateField} aria-invalid={invalid("email")} aria-describedby={describedBy("email")} required />
+            <FieldError name="email" />
 
-          <label htmlFor="birth_date">{t.birthDate}</label>
-          <input id="birth_date" name="birth_date" type="date" autoComplete="bday" max={localDateValue(new Date())} value={form.birth_date} onChange={updateField} aria-invalid={invalid("birth_date")} aria-describedby={describedBy("birth_date", "birth-date-help")} required />
-          <p className="field-help" id="birth-date-help">{t.birthHelp}</p>
-          <FieldError name="birth_date" />
+            <label htmlFor="birth_date">{t.birthDate}</label>
+            <input id="birth_date" name="birth_date" type="date" autoComplete="bday" max={localDateValue(new Date())} value={form.birth_date} onChange={updateField} aria-invalid={invalid("birth_date")} aria-describedby={describedBy("birth_date", "birth-date-help")} required />
+            <p className="field-help" id="birth-date-help">{t.birthHelp}</p>
+            <FieldError name="birth_date" />
 
-          <div className="form-row">
-            <div>
-              <label htmlFor="gender">{t.gender}</label>
-              <select id="gender" name="gender" value={form.gender} onChange={updateField} aria-invalid={invalid("gender")} aria-describedby={describedBy("gender")} required>
-                <option value="" disabled>{t.choose}</option>
-                {genderOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
-              </select>
-              <FieldError name="gender" />
+            <div className="form-row">
+              <div>
+                <label htmlFor="gender">{t.gender}</label>
+                <select id="gender" name="gender" value={form.gender} onChange={updateField} aria-invalid={invalid("gender")} aria-describedby={describedBy("gender")} required>
+                  <option value="" disabled>{t.choose}</option>
+                  {genderOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
+                </select>
+                <FieldError name="gender" />
+              </div>
+              <div>
+                <label htmlFor="schoolyear">{t.schoolYear}</label>
+                <select id="schoolyear" name="schoolyear" value={form.schoolyear} onChange={updateField} aria-invalid={invalid("schoolyear")} aria-describedby={describedBy("schoolyear")} required>
+                  <option value="" disabled>{t.chooseYear}</option>
+                  {schoolYearOptions.map((year) => <option key={year} value={`${year}.º ano`}>{language === "pt" ? `${year}.º ano` : `Grade ${year}`}</option>)}
+                </select>
+                <FieldError name="schoolyear" />
+              </div>
             </div>
-            <div>
-              <label htmlFor="schoolyear">{t.schoolYear}</label>
-              <select id="schoolyear" name="schoolyear" value={form.schoolyear} onChange={updateField} aria-invalid={invalid("schoolyear")} aria-describedby={describedBy("schoolyear")} required>
-                <option value="" disabled>{t.chooseYear}</option>
-                {schoolYearOptions.map((year) => <option key={year} value={`${year}.º ano`}>{language === "pt" ? `${year}.º ano` : `Grade ${year}`}</option>)}
-              </select>
-              <FieldError name="schoolyear" />
+
+            <label htmlFor="password">{t.password}</label>
+            <div className="password-control">
+              <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={8} value={form.password} onChange={updateField} aria-invalid={invalid("password")} aria-describedby={describedBy("password", "password-help")} required />
+              <button type="button" className="password-toggle" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? t.hide : t.show} aria-pressed={showPassword}>{showPassword ? t.hide : t.show}</button>
             </div>
-          </div>
+            <p className="field-help" id="password-help">{t.passwordHelp}</p>
+            <FieldError name="password" />
 
-          <label htmlFor="password">{t.password}</label>
-          <div className="password-control">
-            <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={8} value={form.password} onChange={updateField} aria-invalid={invalid("password")} aria-describedby={describedBy("password", "password-help")} required />
-            <button type="button" className="password-toggle" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? t.hide : t.show} aria-pressed={showPassword}>{showPassword ? t.hide : t.show}</button>
-          </div>
-          <p className="field-help" id="password-help">{t.passwordHelp}</p>
-          <FieldError name="password" />
+            <section className="privacy-details" aria-labelledby="privacy-info-title">
+              <h2 id="privacy-info-title">{t.privacyInfo}</h2>
+              <p>{t.privacyText}</p>
+            </section>
+            <label className="privacy-consent" htmlFor="privacyAccepted">
+              <input id="privacyAccepted" name="privacyAccepted" type="checkbox" checked={form.privacyAccepted} onChange={updateField} aria-invalid={invalid("privacy_accepted")} aria-describedby={describedBy("privacy_accepted")} required />
+              <span>{t.privacyCheck}</span>
+            </label>
+            <FieldError name="privacy_accepted" />
 
-          <section className="privacy-details" aria-labelledby="privacy-info-title">
-            <h2 id="privacy-info-title">{t.privacyInfo}</h2>
-            <p>{t.privacyText}</p>
-          </section>
-          <label className="privacy-consent" htmlFor="privacyAccepted">
-            <input id="privacyAccepted" name="privacyAccepted" type="checkbox" checked={form.privacyAccepted} onChange={updateField} aria-invalid={invalid("privacy_accepted")} aria-describedby={describedBy("privacy_accepted")} required />
-            <span>{t.privacyCheck}</span>
-          </label>
-          <FieldError name="privacy_accepted" />
-
-          {error && <p className="form-message form-error" role="alert">{error}</p>}
-          <button className="submit-button" type="submit" disabled={isSubmitting}>{isSubmitting ? t.creating : t.create}</button>
-        </form>
-        <aside className="activation-note">
-          <strong>{t.activation}</strong>
-          <p>{t.activationText}</p>
-        </aside>
-        <p className="login-prompt">{t.already}<Link to="/login">{t.login}</Link></p>
-      </section>
+            {error && <p className="form-message form-error" role="alert">{error}</p>}
+            <button className="submit-button" type="submit" disabled={isSubmitting}>{isSubmitting ? t.creating : t.create}</button>
+          </form>
+          <aside className="activation-note">
+            <strong>{t.activation}</strong>
+            <p>{t.activationText}</p>
+          </aside>
+          <p className="login-prompt">{t.already}<Link to="/login">{t.login}</Link></p>
+        </section>
+        <RegisterAside t={t} />
+      </div>
     </PageFrame>
   );
 }

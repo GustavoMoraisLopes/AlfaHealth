@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import AreaIcon, { areaClass } from '../components/AreaIcon.jsx';
 import './PublicPages.css';
 
 const resources = [
@@ -191,7 +192,12 @@ export function HealthAreasPage() {
               Ver destaque <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <span className="explore-highlight__mark" aria-hidden="true">+</span>
+          <span className="explore-highlight__mark" aria-hidden="true">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
+              strokeLinecap="round" strokeLinejoin="round" focusable="false">
+              <path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8L8 13.5l-4.3-4 5.8-.7Z" />
+            </svg>
+          </span>
         </div>
 
         <div className="explore-toolbar">
@@ -232,15 +238,18 @@ export function HealthAreasPage() {
 
         {visibleResources.length > 0 ? (
           <div className="resource-grid">
-            {visibleResources.map((resource, index) => (
+            {visibleResources.map((resource) => (
               <article className="resource-card" id={`recurso-${resource.id}`} key={resource.id}>
-                <div className={`resource-card__art resource-card__art--${index + 1}`} aria-hidden="true">
-                  <span>{resource.type === 'Webinar' ? '◉' : '◎'}</span>
+                <div className={`resource-card__art ${areaClass(resource.area)}`} aria-hidden="true">
+                  <span><AreaIcon area={resource.area} size={30} /></span>
                 </div>
                 <div className="resource-card__body">
                   <div className="resource-card__labels">
                     <span>{resource.type}</span>
-                    <span>{resource.area}</span>
+                    <span className={`area-chip ${areaClass(resource.area)}`}>
+                      <AreaIcon area={resource.area} size={14} />
+                      {resource.area}
+                    </span>
                   </div>
                   <h3>{resource.title}</h3>
                   <p>{resource.description}</p>
@@ -276,7 +285,7 @@ export function HealthAreasPage() {
           <div className="area-summary__list">
             {healthAreas.map((area) => (
               <button
-                className={`area-summary__item${selectedArea === area.title ? ' is-selected' : ''}`}
+                className={`area-summary__item ${areaClass(area.title)}${selectedArea === area.title ? ' is-selected' : ''}`}
                 type="button"
                 key={area.title}
                 aria-pressed={selectedArea === area.title}
@@ -285,7 +294,7 @@ export function HealthAreasPage() {
                   setSearch('');
                 }}
               >
-                <span className="area-summary__orb" aria-hidden="true">{area.title.charAt(0)}</span>
+                <span className="area-summary__orb" aria-hidden="true"><AreaIcon area={area.title} size={22} /></span>
                 <span className="area-summary__copy">
                   <strong>{area.title}</strong>
                   <span>{area.subtitle}</span>
@@ -313,8 +322,10 @@ export function NewsPage() {
         description="Artigos e atualizações sobre temas de saúde e literacia."
       />
       <section className="public-section container" aria-label="Notícias e artigos">
-        <article className="news-feature">
-          <div className="news-feature__art" aria-hidden="true"><span>ALFAS</span></div>
+        <article className={`news-feature ${areaClass(featured.category)}`}>
+          <div className="news-feature__art" aria-hidden="true">
+            <span><AreaIcon area={featured.category} size={44} /></span>
+          </div>
           <div className="news-feature__copy">
             <p className="eyebrow">Destaque <span aria-hidden="true">·</span> {featured.category}</p>
             <h2>{featured.title}</h2>
@@ -330,10 +341,10 @@ export function NewsPage() {
           <span>{moreNews.length} artigos</span>
         </div>
         <div className="news-grid">
-          {moreNews.map((item, index) => (
-            <article className="news-card" key={item.title}>
-              <span className={`news-card__art news-card__art--${index + 1}`} aria-hidden="true" />
-              <p className="eyebrow">{item.category}</p>
+          {moreNews.map((item) => (
+            <article className={`news-card ${areaClass(item.category)}`} key={item.title}>
+              <span className="news-card__art" aria-hidden="true"><AreaIcon area={item.category} size={40} /></span>
+              <p className="eyebrow news-card__area">{item.category}</p>
               <h3>{item.title}</h3>
               <p>{item.summary}</p>
               <time dateTime={item.dateTime}>{item.date}</time>
@@ -403,7 +414,10 @@ export function AgendaPage() {
                   <p className="activity-card__meta">
                     <time dateTime={activity.date.toISOString()}>{formatActivityDate(activity.date)}</time>
                     <span aria-hidden="true"> · </span>
-                    {activity.area}
+                    <span className={`area-chip ${areaClass(activity.area)}`}>
+                      <AreaIcon area={activity.area} size={14} />
+                      {activity.area}
+                    </span>
                   </p>
                 </div>
                 <Link
