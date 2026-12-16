@@ -6,6 +6,8 @@ import RegisterPage, {
   ParentalConsentPage,
 } from './pages/RegisterPage.jsx';
 import { AgendaPage, HealthAreasPage, NewsPage } from './pages/PublicPages.jsx';
+import logoUrl from './assets/alfas-logo.svg';
+import AreaIcon, { areaClass, areaSlug } from './components/AreaIcon.jsx';
 
 const learningSteps = [
   {
@@ -13,28 +15,69 @@ const learningSteps = [
     eyebrow: 'EXPLORAR',
     title: 'Recursos educativos',
     description: 'Descobre conteúdos e materiais sobre temas importantes para a tua saúde.',
-    icon: '↗',
+    icon: 'explorar',
   },
   {
     number: '02',
     eyebrow: 'APRENDER',
     title: 'Aprendizagem guiada',
     description: 'Avança por atividades que te ajudam a consolidar o que aprendeste.',
-    icon: '◎',
+    icon: 'aprender',
   },
   {
     number: '03',
     eyebrow: 'ACOMPANHAR',
     title: 'O teu progresso',
     description: 'Acompanha a tua evolução e celebra cada etapa do teu percurso.',
-    icon: '♡',
+    icon: 'progresso',
   },
+];
+
+// Ícones de linha dos passos do percurso (grelha de 24, como os das áreas).
+const STEP_ICONS = {
+  explorar: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2 5.2-2Z" />
+    </>
+  ),
+  aprender: (
+    <>
+      <path d="M3 6.5c3-1.2 6-.9 9 1.1 3-2 6-2.3 9-1.1V18c-3-1.2-6-.9-9 1.1-3-2-6-2.3-9-1.1Z" />
+      <path d="M12 7.6v11.5" />
+    </>
+  ),
+  progresso: (
+    <>
+      <path d="M4 19.5h16" />
+      <path d="M6.5 15.5l4-4 3 3 5-6" />
+      <path d="M15 8.5h3.5V12" />
+    </>
+  ),
+};
+
+function StepIcon({ name }) {
+  return (
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {STEP_ICONS[name]}
+    </svg>
+  );
+}
+
+const footerAreas = ['Saúde Mental', 'Alimentação Saudável', 'Sono'];
+
+// Etiquetas que flutuam à volta do círculo do hero (decorativas).
+const heroAreas = [
+  { area: 'Saúde Mental', label: 'Saúde mental' },
+  { area: 'Alimentação Saudável', label: 'Alimentação' },
+  { area: 'Sono', label: 'Sono' },
 ];
 
 function Brand({ compact = false }) {
   return (
     <Link className={`brand${compact ? ' brand--compact' : ''}`} to="/#inicio" aria-label="ALFAS — início">
-      <span className="brand__mark" aria-hidden="true">A</span>
+      <img className="brand__mark" src={logoUrl} alt="" width="36" height="36" />
       <span className="brand__name">ALFAS</span>
     </Link>
   );
@@ -82,7 +125,12 @@ function Hero() {
           <div className="hero-art__orbit hero-art__orbit--outer" />
           <div className="hero-art__orbit hero-art__orbit--middle" />
           <div className="hero-art__orbit hero-art__orbit--inner" />
-          <span className="hero-art__spark">✳</span>
+          {heroAreas.map(({ area, label }) => (
+            <span className={`hero-tag hero-tag--${areaSlug(area)} ${areaClass(area)}`} key={area}>
+              <span className="hero-tag__icon"><AreaIcon area={area} size={18} /></span>
+              {label}
+            </span>
+          ))}
           <div className="hero-note">
             <p className="eyebrow">O teu espaço de aprendizagem</p>
             <h2>Curiosidade hoje.<br />Mais confiança amanhã.</h2>
@@ -112,9 +160,8 @@ function LearningPath() {
           {learningSteps.map((step) => (
             <article className="learning-card" key={step.number}>
               <span className="learning-card__number">{step.number}</span>
-              <span className="learning-card__arrow" aria-hidden="true">{step.icon}</span>
               <div className="learning-card__icon" aria-hidden="true">
-                <span>{step.icon}</span>
+                <span><StepIcon name={step.icon} /></span>
               </div>
               <p className="eyebrow">{step.eyebrow}</p>
               <h3>{step.title}</h3>
@@ -139,7 +186,8 @@ function About() {
           </p>
           <Link className="text-link" to="/explorar">Conhecer os conteúdos <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="about__seal" aria-label="ALFAS: aprender, cuidar, crescer">
+        <div className="about__seal" role="img" aria-label="ALFAS: aprender, cuidar, crescer">
+          <img src={logoUrl} alt="" width="112" height="112" />
           <span>ALFAS</span>
           <small>Aprender · Cuidar · Crescer</small>
         </div>
@@ -151,8 +199,34 @@ function About() {
 function Footer() {
   return (
     <footer className="site-footer">
-      <div className="container site-footer__inner">
-        <Brand compact />
+      <div className="container site-footer__grid">
+        <div className="site-footer__about">
+          <Brand compact />
+          <p>Literacia em saúde para jovens do 7.º ao 12.º ano. Aprender, cuidar e crescer, ao teu ritmo.</p>
+        </div>
+        <nav className="site-footer__col" aria-label="Explorar a ALFAS">
+          <p className="site-footer__title">Explorar</p>
+          <Link to="/explorar">Conteúdos</Link>
+          <Link to="/noticias">Notícias</Link>
+          <Link to="/agenda">Agenda</Link>
+        </nav>
+        <nav className="site-footer__col" aria-label="Sobre a ALFAS">
+          <p className="site-footer__title">A ALFAS</p>
+          <Link to="/#percurso">Percurso</Link>
+          <Link to="/#sobre">Sobre a ALFAS</Link>
+          <Link to="/registo">Criar conta</Link>
+        </nav>
+        <nav className="site-footer__col" aria-label="Áreas de saúde">
+          <p className="site-footer__title">Áreas de saúde</p>
+          {footerAreas.map((area) => (
+            <Link className={`site-footer__area ${areaClass(area)}`} to={`/explorar?area=${encodeURIComponent(area)}`} key={area}>
+              <span><AreaIcon area={area} size={16} /></span>
+              {area}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      <div className="container site-footer__bottom">
         <p>© 2026 ALFAS · Literacia em Saúde para Jovens</p>
         <Link to="/#inicio">Voltar ao topo <span aria-hidden="true">↑</span></Link>
       </div>

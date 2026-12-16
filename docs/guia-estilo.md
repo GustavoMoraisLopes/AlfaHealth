@@ -1,10 +1,21 @@
 # Guia de estilo — ALFAS
 
-Este guia define a base visual da aplicação React. Os valores seguem a identidade do mockup em [`mockups/ALFAS-figma-mockup.svg`](mockups/ALFAS-figma-mockup.svg) e estão disponíveis como variáveis CSS em `frontend/src/styles.css`.
+Este guia define a base visual da aplicação React. Os valores estão disponíveis como variáveis CSS em `frontend/src/styles.css`.
+
+Na Sprint B a identidade foi revista: novo logótipo, letra Nunito, e cor e ícone próprios para cada área de saúde. O mockup da Sprint A, em [`mockups/ALFAS-figma-mockup.svg`](mockups/ALFAS-figma-mockup.svg), ainda não mostra estas mudanças; os mockups novos devem seguir este guia.
 
 ## Identidade visual
 
 A interface deve transmitir confiança, cuidado e crescimento. Usar composição arejada, fundos claros e verde escuro como cor de ação; reservar o verde lima para realces e o fundo verde profundo para secções de destaque. Evitar cores saturadas ou decoração que concorra com o conteúdo.
+
+## Logótipo
+
+- **Símbolo:** um livro aberto com um coração que nasce das páginas, ou seja, aprender (literacia) sobre saúde.
+- **Ficheiros:** `frontend/src/assets/alfas-logo.svg` (símbolo completo) e `frontend/public/favicon.svg` (versão simplificada, com o coração cheio, para tamanhos até 32 px).
+- **Com o nome:** o símbolo vai à esquerda da palavra "ALFAS", escrita em Nunito 800, em maiúsculas e com espaçamento de letras entre 1.8 e 4 px.
+- **Tamanho mínimo:** 24 px. Abaixo de 32 px usar o favicon.
+- **Espaço livre:** à volta do símbolo, pelo menos 1/4 da sua largura.
+- **Não fazer:** deformar, rodar, mudar as cores ou pôr sombras no símbolo. Sobre o verde-escuro usar o contorno lima subtil do selo da secção "Sobre".
 
 ## Cores
 
@@ -22,12 +33,28 @@ A interface deve transmitir confiança, cuidado e crescimento. Usar composição
 | `--color-paper` | `#fffefa` | Cartões e superfícies elevadas |
 | `--color-border` | `#dce2d8` | Contornos e separadores |
 
+### Áreas de saúde
+
+Cada área de saúde tem uma cor para texto e ícones e um fundo suave. Servem só para identificar a área (etiquetas, ícones e imagens dos cartões); botões e ações continuam verdes.
+
+| Token CSS | Valor | Utilização |
+|---|---|---|
+| `--color-area-mental` | `#5b4799` | Saúde Mental: texto e ícones |
+| `--color-area-mental-soft` | `#ece8f7` | Saúde Mental: fundos |
+| `--color-area-food` | `#9c4616` | Alimentação Saudável: texto e ícones |
+| `--color-area-food-soft` | `#fbe9da` | Alimentação Saudável: fundos |
+| `--color-area-sleep` | `#2b5788` | Sono: texto e ícones |
+| `--color-area-sleep-soft` | `#e2ebf6` | Sono: fundos |
+
+Contraste da cor da área sobre o fundo suave: 6,22:1 (Saúde Mental), 5,38:1 (Alimentação Saudável) e 6,18:1 (Sono). Sobre `--color-paper` e com texto branco sobre a cor da área, o contraste é de pelo menos 6,3:1. A cor nunca aparece sozinha: vai sempre com o nome ou o ícone da área.
+
 Manter contraste mínimo de 4,5:1 para texto normal. Os números dos cartões usam `#52635a` sobre `#fffefa` (6,32:1). O verde lima deve ser usado como realce, não como cor de texto corrido em fundos claros.
 
 ## Tipografia
 
-- Família: `system-ui`, com fallback para `-apple-system`, `BlinkMacSystemFont`, `Segoe UI` e sans-serif; usar a fonte nativa do dispositivo e não depender de fontes instaladas apenas num sistema operativo.
-- Títulos: peso 600–700, espaçamento de letras ligeiramente apertado e entrelinha curta.
+- Família: **Nunito** (variável, pesos 200–1000), na variável `--font-sans`, com fallback para `system-ui`, `-apple-system`, `Segoe UI` e sans-serif. O ficheiro está no projeto, em `frontend/src/assets/fonts/` (licença SIL OFL 1.1, em `OFL-Nunito.txt`), por isso o site não depende da internet para a mostrar.
+- Títulos grandes (hero, títulos das páginas e secção "Sobre"): peso 800 e espaçamento de letras -0.025em.
+- Títulos de secção: peso 700–800 e -0.02em. Títulos de cartões: peso 700 e -0.01em. Entrelinha curta. A Nunito é redonda: espaçamentos mais apertados do que estes fazem as letras tocar-se.
 - Texto corrido: 16 px, peso normal e entrelinha entre 1.6 e 1.8; texto de apoio nunca abaixo de 14 px.
 - Etiquetas e eyebrow: mínimo de 12 px, negrito, maiúsculas e espaçamento de letras entre 0.8 e 1.2 px. Não usar texto informativo abaixo de 12 px.
 - Escalar títulos com `clamp()` para manter legibilidade em ecrãs pequenos.
@@ -36,9 +63,16 @@ Manter contraste mínimo de 4,5:1 para texto normal. Os números dos cartões us
 
 - Largura máxima do conteúdo: `1248px`; manter margens laterais fluidas e consistentes.
 - Usar uma escala de espaçamento baseada em múltiplos de 4/8 px.
-- Cartões e botões têm cantos discretos (4 px); a marca pode usar cantos mais arredondados.
+- Cartões e botões têm cantos discretos (4 px). O cartão e o painel do registo usam 8 px, as etiquetas são totalmente arredondadas e o símbolo da marca tem cantos de cerca de 22% do seu tamanho.
 - Separar secções com espaço generoso e linhas finas em `--color-border`.
 - Não depender apenas da cor para comunicar estado ou interação.
+
+## Ícones, ilustração e movimento
+
+- **Ícones:** de linha, numa grelha de 24 px, com traço de 1.8 e pontas arredondadas, na cor `currentColor`. São desenhados no código, sem bibliotecas nem imagens de terceiros. Não usar caracteres de texto (↗, ◎, ♡, +) como ícones.
+- **Ícones das áreas:** em `frontend/src/components/AreaIcon.jsx`. Cérebro para Saúde Mental, maçã para Alimentação Saudável, lua com estrelas para Sono, e coração para áreas sem ícone próprio. `areaClass(area)` aplica as variáveis `--area-ink` e `--area-soft` da área.
+- **Ilustração:** feita com elementos da marca (círculos concêntricos, o símbolo, etiquetas e bolhas das áreas). É decorativa, por isso leva `aria-hidden="true"`.
+- **Movimento:** só uma flutuação suave (6 s, 8 px) nas etiquetas do hero e nas bolhas do registo, desligada com `prefers-reduced-motion`. No hover, os elementos clicáveis mudam com transições curtas (120–200 ms); cartões que não são clicáveis não se animam.
 
 ## Componentes
 
@@ -52,6 +86,10 @@ Manter contraste mínimo de 4,5:1 para texto normal. Os números dos cartões us
 - **Cartões:** superfície clara, contorno subtil, título descritivo e texto de apoio conciso.
 - **Eyebrow:** etiqueta opcional de contexto acima de um título, acompanhada por um ponto decorativo.
 - **Destaque:** fundo `--color-green-dark`, texto branco e realces `--color-lime`.
+- **Etiqueta de área (`.area-chip`):** fundo `--area-soft`, texto e ícone `--area-ink`, 12 px e negrito; mostra sempre o nome da área.
+- **Cartão de recurso ou notícia:** imagem de topo com o fundo suave da área e o ícone da área num círculo da sua cor.
+- **Rodapé:** marca com uma frase, colunas de links (Explorar, A ALFAS, Áreas de saúde) e uma linha final com os direitos e "Voltar ao topo". Passa a duas colunas até 900 px e a uma até 420 px.
+- **Registo:** a partir de 961 px de largura, um painel verde-escuro à esquerda do formulário com o símbolo, as áreas e três vantagens. Em ecrãs mais estreitos fica escondido, para o formulário aparecer primeiro.
 
 ## Acessibilidade e responsividade
 
@@ -64,4 +102,4 @@ Manter contraste mínimo de 4,5:1 para texto normal. Os números dos cartões us
 
 ## Aplicação dos estilos
 
-Os tokens, componentes e breakpoints desta página estão definidos em `frontend/src/styles.css`. Novos ecrãs devem reutilizar estes valores e padrões em vez de introduzir cores, espaçamentos ou comportamentos divergentes.
+Os tokens, componentes e breakpoints desta página estão definidos em `frontend/src/styles.css`, `frontend/src/pages/PublicPages.css` e `frontend/src/pages/RegisterPage.css`; os ícones das áreas estão em `frontend/src/components/AreaIcon.jsx`. Novos ecrãs devem reutilizar estes valores e padrões em vez de introduzir cores, espaçamentos ou comportamentos divergentes.

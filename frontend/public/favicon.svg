@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ALFAS">
+  <rect width="512" height="512" rx="112" fill="#245c4b"/>
+  <g id="metade">
+    <path d="M75 224C150 226 226 262 254 376L254 388C214 330 140 304 71 307Z" fill="#fffefa"/>
+    <path d="M67 322C145 322 220 346 256 414C214 380 150 360 67 360Z" fill="#d6ed83"/>
+  </g>
+  <use href="#metade" transform="matrix(-1 0 0 1 512 0)"/>
+  <path d="M256 149C240 120 214 106 190 106C154 106 128 132 128 166C128 214 180 244 220 270C238 282 250 294 256 306C262 294 274 282 292 270C332 244 384 214 384 166C384 132 358 106 322 106C298 106 272 120 256 149Z" fill="#d6ed83"/>
+</svg>

@@ -12,7 +12,7 @@
   flex-direction: column;
   background: var(--alfas-page);
   color: var(--alfas-ink);
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .register-header {
@@ -36,15 +36,9 @@
 }
 
 .register-page .brand-mark {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  background: var(--alfas-green);
-  color: white;
-  font-size: 14px;
-  letter-spacing: 0;
+  display: block;
+  width: 30px;
+  height: 30px;
 }
 
 .language-links {
@@ -78,6 +72,153 @@
   box-shadow: 0 16px 48px rgb(34 67 54 / 7%);
 }
 
+/* Registo: formulário à direita e painel com ilustração à esquerda (ecrãs largos). */
+.register-layout {
+  display: grid;
+  width: min(100% - 32px, 1080px);
+  margin: 52px auto 36px;
+  grid-template-columns: minmax(0, 1fr) 520px;
+  gap: 40px;
+  align-items: start;
+}
+
+.register-layout .register-card {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  margin: 0;
+}
+
+.register-aside {
+  position: sticky;
+  top: 24px;
+  grid-column: 1;
+  grid-row: 1;
+  padding: 40px 36px 36px;
+  border-radius: 8px;
+  background: var(--alfas-green-dark);
+  color: var(--color-white);
+}
+
+.register-aside__art {
+  position: relative;
+  display: grid;
+  height: 240px;
+  margin-bottom: 28px;
+  place-items: center;
+}
+
+.register-aside__ring {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border: 1px dashed rgb(214 237 131 / 45%);
+  border-radius: 50%;
+}
+
+.register-aside__ring::after {
+  position: absolute;
+  inset: 26px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 6%);
+  content: "";
+}
+
+.register-aside__art img {
+  position: relative;
+  display: block;
+  border-radius: 24px;
+  box-shadow: 0 0 0 1px rgb(214 237 131 / 35%), 0 18px 40px rgb(0 0 0 / 25%);
+}
+
+.register-aside__bubble {
+  position: absolute;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--area-soft);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 22%);
+  color: var(--area-ink);
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+.register-aside__bubble--mental {
+  top: 8px;
+  left: calc(50% - 118px);
+}
+
+.register-aside__bubble--alimentacao {
+  top: 92px;
+  left: calc(50% + 88px);
+  animation-delay: -2s;
+}
+
+.register-aside__bubble--sono {
+  bottom: 6px;
+  left: calc(50% - 96px);
+  animation-delay: -4s;
+}
+
+.register-aside h2 {
+  margin: 0 0 18px;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.register-aside ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.register-aside li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: rgb(255 255 255 / 86%);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.register-aside li svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.register-aside li circle {
+  fill: var(--color-lime);
+}
+
+.register-aside li path {
+  fill: none;
+  stroke: var(--alfas-green-dark);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 960px) {
+  .register-layout {
+    display: block;
+    width: auto;
+    margin: 0;
+  }
+
+  .register-layout .register-card {
+    width: min(100% - 32px, 520px);
+    margin: 52px auto 36px;
+  }
+
+  .register-aside {
+    display: none;
+  }
+}
+
 .register-page .eyebrow {
   margin: 0 0 12px;
   color: var(--alfas-green);
@@ -91,7 +232,7 @@
   color: var(--alfas-green-dark);
   font-size: clamp(28px, 5vw, 36px);
   line-height: 1.12;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
 }
 
 .intro,
