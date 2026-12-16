@@ -14,11 +14,13 @@ try:
     from .registration_api import create_app as create_registration_app
     from .stats_api import create_stats_blueprint
     from .auth_api import create_auth_blueprint
+    from .profile_api import create_profile_blueprint
 except ImportError:  
     from database import get_db_connection
     from registration_api import create_app as create_registration_app
     from stats_api import create_stats_blueprint
     from auth_api import create_auth_blueprint
+    from profile_api import create_profile_blueprint
 
 
 def create_app(test_config=None):
@@ -26,6 +28,7 @@ def create_app(test_config=None):
     app = create_registration_app(test_config)
     app.register_blueprint(create_stats_blueprint())  # B013–B015
     app.register_blueprint(create_auth_blueprint())  # B011
+    app.register_blueprint(create_profile_blueprint())  # B012
 
     @app.get("/health")
     def health():
