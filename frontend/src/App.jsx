@@ -1,9 +1,11 @@
-import { Link, Outlet, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import RegisterPage, {
   EmailVerificationPage,
   GuardianConsentDetails,
   ParentalConsentPage,
 } from './pages/RegisterPage.jsx';
+import { AgendaPage, HealthAreasPage, NewsPage } from './pages/PublicPages.jsx';
 
 const learningSteps = [
   {
@@ -44,7 +46,9 @@ function Header() {
       <div className="container site-header__inner">
         <Brand />
         <nav className="main-nav" aria-label="Navegação principal">
-          <Link to="/#recursos">Recursos</Link>
+          <NavLink to="/explorar">Explorar</NavLink>
+          <NavLink to="/noticias">Notícias</NavLink>
+          <NavLink to="/agenda">Agenda</NavLink>
           <Link to="/#percurso">Percurso</Link>
           <Link to="/#sobre">Sobre a ALFAS</Link>
         </nav>
@@ -67,8 +71,8 @@ function Hero() {
           <p className="hero__description">
             Explora temas de saúde, aprende ao teu ritmo e descobre como pequenas escolhas podem fazer a diferença.
           </p>
-          <Link className="button button--primary" to="/#recursos">
-            Explorar recursos <span aria-hidden="true">↗</span>
+          <Link className="button button--primary" to="/explorar">
+            Explorar a plataforma <span aria-hidden="true">↗</span>
           </Link>
           <Link className="hero__scroll" to="/#percurso">
             <span aria-hidden="true" /> Deslizar para descobrir
@@ -133,7 +137,7 @@ function About() {
           <p className="about__description">
             A ALFAS aproxima os jovens de informação e recursos de saúde, num espaço pensado para aprender, explorar e crescer.
           </p>
-          <Link className="text-link" to="/#recursos">Conhecer os recursos <span aria-hidden="true">→</span></Link>
+          <Link className="text-link" to="/explorar">Conhecer os conteúdos <span aria-hidden="true">→</span></Link>
         </div>
         <div className="about__seal" aria-label="ALFAS: aprender, cuidar, crescer">
           <span>ALFAS</span>
@@ -167,6 +171,17 @@ function HomePage() {
 }
 
 function Layout() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!location.hash) return;
+
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }, [location.pathname, location.search, location.hash]);
+
   return (
     <>
       <a className="skip-link" href="#conteudo">Saltar para o conteúdo</a>
@@ -183,6 +198,10 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="login" element={null} />
+        <Route path="explorar" element={<HealthAreasPage />} />
+        <Route path="areas-de-saude" element={<HealthAreasPage />} />
+        <Route path="noticias" element={<NewsPage />} />
+        <Route path="agenda" element={<AgendaPage />} />
       </Route>
       <Route path="registo" element={<RegisterPage />} />
       <Route path="registo/confirmar-email" element={<EmailVerificationPage />} />

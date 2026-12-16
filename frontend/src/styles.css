@@ -18,6 +18,17 @@
   --color-surface: #f6f7f2;
   --color-paper: #fffefa;
   --color-border: #dce2d8;
+  --color-white: #fff;
+  --color-green-highlight: #c2d998;
+  --color-green-highlight-muted: #d3ded5;
+  --color-green-soft: #e6edda;
+  --color-green-soft-alt: #e8edd8;
+  --color-green-soft-cool: #e1ece4;
+  --color-green-surface: #f1f5e8;
+  --color-warm-surface: #f0f2df;
+  --color-neutral-soft: #e9eee2;
+  --color-green-border-soft: #c9d8bd;
+  --color-green-border-translucent: rgb(36 92 75 / 40%);
   --content-width: 1248px;
 }
 
@@ -131,6 +142,7 @@ textarea:focus-visible {
 }
 
 .main-nav a:hover,
+.main-nav a[aria-current="page"],
 .header-actions__login:hover,
 .site-footer a:hover {
   color: var(--color-green);
@@ -635,6 +647,7 @@ textarea:focus-visible {
   .main-nav {
     order: 3;
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px;
   }
