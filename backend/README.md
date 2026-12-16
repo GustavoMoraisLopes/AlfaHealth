@@ -48,6 +48,22 @@ Os tokens JWT são assinados com `SECRET_KEY` e expiram ao fim de `JWT_EXPIRATIO
 
 Em desenvolvimento, `SECRET_KEY` pode ser omitida, mas a aplicação gera uma chave temporária que muda em cada reinício e invalida os tokens anteriores. Em produção, `SECRET_KEY` é obrigatória e deve ter pelo menos 32 caracteres. Usa uma chave aleatória longa e estável, por exemplo gerada com `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 
+## Perfil do utilizador (B012)
+
+Está em `profile_api.py`. As duas rotas pedem o token do login no cabeçalho `Authorization: Bearer <token>`. O utilizador vem sempre do token, nunca de um id no URL, por isso cada pessoa só vê e altera o seu próprio perfil.
+
+| Método e rota | O que faz |
+|---|---|
+| `GET /api/profile` | Devolve `id`, `name`, `email`, `birth_date`, `gender`, `schoolyear`, `language_code`, `img_url`, `state` e `roles` |
+| `PATCH /api/profile` | Altera só os campos enviados, de entre `name`, `gender`, `schoolyear` e `language_code`, com as regras do registo, e devolve o perfil atualizado |
+
+- Sem token, ou com um token inválido ou expirado: `401`.
+- Conta que deixou de estar `Ativo` depois do login: `403`.
+- Pedido com um campo que não se pode alterar (`email`, `birth_date`, `password`...): `400` com `field_not_editable`. O email é o login e teria de ser confirmado outra vez. A data de nascimento decide se é preciso consentimento parental.
+- Um aluno não pode ficar sem ano de escolaridade. Só o admin e o manager têm `schoolyear` a `null`.
+
+A proteção com o token está em `auth_guard.py` (`@login_required`) e pode ser reutilizada noutras rotas.
+
 ## Estatísticas do dashboard (B013–B015)
 
 Estão em `stats_api.py`, registadas no `app.py`. Cada rota corre uma só query e devolve JSON.
