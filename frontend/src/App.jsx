@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import RegisterPage, {
   EmailVerificationPage,
   GuardianConsentDetails,
   ParentalConsentPage,
 } from './pages/RegisterPage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
 import { AgendaPage, HealthAreasPage, NewsPage } from './pages/PublicPages.jsx';
 import logoUrl from './assets/alfas-logo.svg';
 import AreaIcon, { areaClass, areaSlug } from './components/AreaIcon.jsx';
@@ -83,7 +84,7 @@ function Brand({ compact = false }) {
   );
 }
 
-function Header() {
+function Header({ language, onLanguageChange, showLanguageToggle }) {
   return (
     <header className="site-header">
       <div className="container site-header__inner">
@@ -96,6 +97,24 @@ function Header() {
           <Link to="/#sobre">Sobre a ALFAS</Link>
         </nav>
         <div className="header-actions">
+          {showLanguageToggle && (
+            <div className="login-language-toggle" aria-label="Idioma">
+              <button
+                type="button"
+                aria-pressed={language === 'pt'}
+                onClick={() => onLanguageChange('pt')}
+              >
+                PT
+              </button>
+              <button
+                type="button"
+                aria-pressed={language === 'en'}
+                onClick={() => onLanguageChange('en')}
+              >
+                EN
+              </button>
+            </div>
+          )}
           <Link className="header-actions__login" to="/login">Entrar</Link>
           <Link className="header-actions__register" to="/registo">Criar conta</Link>
         </div>
@@ -196,7 +215,22 @@ function About() {
   );
 }
 
-function Footer() {
+function Footer({ compact = false }) {
+  if (compact) {
+    return (
+      <footer className="login-footer">
+        <div className="container login-footer__inner">
+          <p>© 2026 ALFAS · Literacia em Saúde para Jovens</p>
+          <nav aria-label="Informação e apoio">
+            <span>Privacidade</span>
+            <span>Termos</span>
+            <span>Ajuda</span>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="site-footer">
       <div className="container site-footer__grid">
@@ -246,6 +280,8 @@ function HomePage() {
 
 function Layout() {
   const location = useLocation();
+  const [language, setLanguage] = useState('pt');
+  const isLoginPage = location.pathname === '/login';
 
   useEffect(() => {
     if (!location.hash) return;
@@ -259,9 +295,15 @@ function Layout() {
   return (
     <>
       <a className="skip-link" href="#conteudo">Saltar para o conteúdo</a>
-      <Header />
-      <main id="conteudo"><Outlet /></main>
-      <Footer />
+      <Header
+        language={language}
+        onLanguageChange={setLanguage}
+        showLanguageToggle={isLoginPage}
+      />
+      <main id="conteudo">
+        <Outlet context={{ language, setLanguage }} />
+      </main>
+      <Footer compact={isLoginPage} />
     </>
   );
 }
@@ -271,7 +313,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="login" element={null} />
+        <Route path="login" element={<LoginPage />} />
         <Route path="explorar" element={<HealthAreasPage />} />
         <Route path="areas-de-saude" element={<HealthAreasPage />} />
         <Route path="noticias" element={<NewsPage />} />

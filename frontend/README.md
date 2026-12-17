@@ -4,7 +4,7 @@ Aplicação web desenvolvida com React e Vite. O ponto de entrada está em `src/
 
 ## Rotas
 
-A navegação usa React Router. A página inicial está em `/`, enquanto `/login` e `/registo` já estão disponíveis para implementação futura. Todas partilham o cabeçalho e o rodapé.
+A navegação usa React Router. A página inicial está em `/`, o login em `/login` e o fluxo de registo em `/registo`.
 
 ## Executar localmente
 
