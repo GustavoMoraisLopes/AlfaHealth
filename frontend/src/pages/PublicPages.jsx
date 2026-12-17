@@ -205,10 +205,10 @@ export function HealthAreasPage() {
         description="Workshops e webinars sobre saúde, para fazeres ao teu ritmo e veres o que aprendeste."
       >
         <label className="explore-search">
-          <span className="visually-hidden">Pesquisar recursos, temas ou palavras</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
           <input
             type="search"
+            aria-label="Pesquisar recursos, temas ou palavras"
             placeholder="Pesquisar recursos, temas ou palavras"
             value={search}
             onChange={(event) => setSearch(event.target.value)}

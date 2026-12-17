@@ -132,6 +132,14 @@ function readStoredStudent() {
   }
 }
 
+function hasStoredSession() {
+  try {
+    return Boolean(localStorage.getItem('alfas_token') || sessionStorage.getItem('alfas_token'));
+  } catch {
+    return false;
+  }
+}
+
 function StudentHeader() {
   const [student, setStudent] = useState(readStoredStudent);
 
@@ -141,10 +149,11 @@ function StudentHeader() {
     return () => window.removeEventListener('alfas-profile-updated', refreshStudent);
   }, []);
 
-  const name = student?.name || 'Beatriz Sousa';
+  const name = typeof student?.name === 'string' && student.name.trim()
+    ? student.name.trim()
+    : 'Conta';
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase('pt-PT') || '').join('');
-  const firstName = name.trim().split(/\s+/)[0] || 'Beatriz';
-  const schoolYear = student?.schoolyear || '10.º ano';
+  const firstName = name.trim().split(/\s+/)[0] || 'Conta';
   const language = student?.language_code === 'en' ? 'en' : 'pt';
 
   return (
@@ -167,10 +176,10 @@ function StudentHeader() {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
             <i aria-hidden="true" />
           </span>
-          <Link className="student-account" to="/perfil" aria-label={`Perfil de ${name}, ${schoolYear}`}>
+          <span className="student-account" aria-label={`Conta de ${name}`}>
             <span className="student-account__avatar" aria-hidden="true">{initials}</span>
-            <span><strong>{firstName}</strong><small>{schoolYear}</small></span>
-          </Link>
+            <span><strong>{firstName}</strong></span>
+          </span>
         </div>
       </div>
     </header>
@@ -337,6 +346,7 @@ function Layout() {
   const [language, setLanguage] = useState('pt');
   const isLoginPage = location.pathname === '/login';
   const isStudentPage = ['/explorar', '/areas-de-saude', '/noticias', '/agenda', '/perfil'].includes(location.pathname);
+  const hasSession = hasStoredSession();
 
   useEffect(() => {
     if (!location.hash) return;
@@ -350,7 +360,7 @@ function Layout() {
   return (
     <>
       <a className="skip-link" href="#conteudo">Saltar para o conteúdo</a>
-      {isStudentPage ? <StudentHeader /> : (
+      {isStudentPage && hasSession ? <StudentHeader /> : (
         <Header
           language={language}
           onLanguageChange={setLanguage}

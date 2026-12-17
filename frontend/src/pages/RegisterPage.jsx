@@ -60,7 +60,7 @@ const copy = {
     consentFor: "Pedido de consentimento para:", requestExpires: "O pedido expira em:",
     localTime: "hora local",
     consentLoading: "A carregar os dados do pedido…", consentLoadError: "Este pedido não existe ou já expirou.",
-    consentButton: "Autorizar e ativar conta", consenting: "A confirmar…", consentSuccess: "Consentimento confirmado. A conta está ativa.",
+    consentButton: "Autorizar e ativar conta", consenting: "A confirmar…", consentSuccessTitle: "Consentimento confirmado", consentSuccess: "A conta está ativa.",
     backHome: "Voltar ao início", formUnavailable: "Não foi possível contactar o servidor. Tenta novamente.",
     footer: "© 2026 ALFAS · Literacia em Saúde para Jovens",
     sideTitle: "A tua área ALFAS",
@@ -112,7 +112,7 @@ const copy = {
     consentFor: "Consent request for:", requestExpires: "Request expires:",
     localTime: "local time",
     consentLoading: "Loading request details…", consentLoadError: "This request does not exist or has expired.",
-    consentButton: "Authorise and activate account", consenting: "Confirming…", consentSuccess: "Consent confirmed. The account is active.",
+    consentButton: "Authorise and activate account", consenting: "Confirming…", consentSuccessTitle: "Consent confirmed", consentSuccess: "The account is active.",
     backHome: "Back to home", formUnavailable: "Could not reach the server. Please try again.",
     footer: "© 2026 ALFAS · Health Literacy for Young People",
     sideTitle: "Your ALFAS account",
@@ -564,7 +564,6 @@ export function ParentalConsentPage() {
   const [language, setLanguage] = useState("pt");
   const t = copy[language];
   const [params] = useSearchParams();
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -594,7 +593,6 @@ export function ParentalConsentPage() {
     try {
       await confirmParentalConsent(token);
       setConfirmed(true);
-      setMessage(t.consentSuccess);
     } catch (confirmError) {
       setError(confirmError?.message || t.verifyError);
     } finally {
@@ -606,8 +604,8 @@ export function ParentalConsentPage() {
     <PageFrame language={language} setLanguage={setLanguage} minimalHeader>
       <section className="guardian-consent-card" aria-live="polite">
         <div className="guardian-consent-card__mark" aria-hidden="true">✓</div>
-        <PageTitle eyebrow={t.consentStep} title={confirmed ? t.consentSuccess : t.consentTitle} />
-        {confirmed ? <p className="notice">{message}</p> : declined ? <>
+        <PageTitle eyebrow={t.consentStep} title={confirmed ? t.consentSuccessTitle : t.consentTitle} />
+        {confirmed ? <p className="notice" role="status">{t.consentSuccess}</p> : declined ? <>
           <p className="notice notice--declined" role="status">{t.consentDeclined}</p>
           <Link className="secondary-link" to="/">{t.backHome}</Link>
         </> : <>
