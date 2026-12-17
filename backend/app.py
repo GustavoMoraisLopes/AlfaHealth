@@ -15,6 +15,7 @@ try:
     from .stats_api import create_stats_blueprint
     from .auth_api import create_auth_blueprint
     from .profile_api import create_profile_blueprint
+    from .gain_api import create_gain_blueprint
     from .questions_api import create_questions_blueprint
 except ImportError:  
     from database import get_db_connection
@@ -22,6 +23,7 @@ except ImportError:
     from stats_api import create_stats_blueprint
     from auth_api import create_auth_blueprint
     from profile_api import create_profile_blueprint
+    from gain_api import create_gain_blueprint
     from questions_api import create_questions_blueprint
 
 
@@ -31,6 +33,7 @@ def create_app(test_config=None):
     app.register_blueprint(create_stats_blueprint())  # B013–B015
     app.register_blueprint(create_auth_blueprint())  # B011
     app.register_blueprint(create_profile_blueprint())  # B012
+    app.register_blueprint(create_gain_blueprint())  # B021
     app.register_blueprint(create_questions_blueprint())  # B022
 
     @app.get("/health")
