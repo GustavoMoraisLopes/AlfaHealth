@@ -123,6 +123,69 @@ function Header({ language, onLanguageChange, showLanguageToggle }) {
   );
 }
 
+function readStoredStudent() {
+  try {
+    const raw = localStorage.getItem('alfas_user') || sessionStorage.getItem('alfas_user');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function hasStoredSession() {
+  try {
+    return Boolean(localStorage.getItem('alfas_token') || sessionStorage.getItem('alfas_token'));
+  } catch {
+    return false;
+  }
+}
+
+function StudentHeader() {
+  const [student, setStudent] = useState(readStoredStudent);
+
+  useEffect(() => {
+    const refreshStudent = () => setStudent(readStoredStudent());
+    window.addEventListener('alfas-profile-updated', refreshStudent);
+    return () => window.removeEventListener('alfas-profile-updated', refreshStudent);
+  }, []);
+
+  const name = typeof student?.name === 'string' && student.name.trim()
+    ? student.name.trim()
+    : 'Conta';
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase('pt-PT') || '').join('');
+  const firstName = name.trim().split(/\s+/)[0] || 'Conta';
+  const language = student?.language_code === 'en' ? 'en' : 'pt';
+
+  return (
+    <header className="student-header">
+      <div className="container student-header__inner">
+        <Brand />
+        <nav className="student-nav" aria-label="Navegação da plataforma">
+          <NavLink to="/explorar">Explorar</NavLink>
+          <span aria-disabled="true">O meu percurso</span>
+          <span aria-disabled="true">Biblioteca</span>
+          <NavLink to="/agenda">Agenda</NavLink>
+          <NavLink to="/noticias">Notícias</NavLink>
+        </nav>
+        <div className="student-header__account">
+          <span className="student-language" aria-label={`Idioma atual: ${language === 'pt' ? 'Português' : 'English'}`}>
+            <span className={language === 'pt' ? 'is-active' : 'is-inactive'}>PT</span>
+            <span className={language === 'en' ? 'is-active' : 'is-inactive'}>EN</span>
+          </span>
+          <span className="student-notifications" aria-label="Notificações">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+            <i aria-hidden="true" />
+          </span>
+          <span className="student-account" aria-label={`Conta de ${name}`}>
+            <span className="student-account__avatar" aria-hidden="true">{initials}</span>
+            <span><strong>{firstName}</strong></span>
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+}
+
 function Hero() {
   return (
     <section className="hero" id="inicio">
@@ -282,6 +345,8 @@ function Layout() {
   const location = useLocation();
   const [language, setLanguage] = useState('pt');
   const isLoginPage = location.pathname === '/login';
+  const isStudentPage = ['/explorar', '/areas-de-saude', '/noticias', '/agenda', '/perfil'].includes(location.pathname);
+  const hasSession = hasStoredSession();
 
   useEffect(() => {
     if (!location.hash) return;
@@ -295,11 +360,13 @@ function Layout() {
   return (
     <>
       <a className="skip-link" href="#conteudo">Saltar para o conteúdo</a>
-      <Header
-        language={language}
-        onLanguageChange={setLanguage}
-        showLanguageToggle={isLoginPage}
-      />
+      {isStudentPage && hasSession ? <StudentHeader /> : (
+        <Header
+          language={language}
+          onLanguageChange={setLanguage}
+          showLanguageToggle={isLoginPage}
+        />
+      )}
       <main id="conteudo">
         <Outlet context={{ language, setLanguage }} />
       </main>
