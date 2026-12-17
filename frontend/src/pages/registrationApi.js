@@ -26,6 +26,10 @@ function postJson(path, data) {
   });
 }
 
+export function loginAccount(email, password) {
+  return postJson("/api/login", { email, password });
+}
+
 export function registerAccount(data) {
   return postJson("/api/register", data);
 }
