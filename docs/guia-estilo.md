@@ -2,7 +2,7 @@
 
 Este guia define a base visual da aplicação React. Os valores estão disponíveis como variáveis CSS em `frontend/src/styles.css`.
 
-Na Sprint B a identidade foi revista: novo logótipo, letra Nunito, e cor e ícone próprios para cada área de saúde. O mockup da Sprint A, em [`mockups/ALFAS-mockups-todos.svg`](mockups/ALFAS-mockups-todos.svg), ainda não mostra estas mudanças; os mockups novos devem seguir este guia.
+Na Sprint B a identidade foi revista: novo logótipo, letra Nunito, e cor e ícone próprios para cada área de saúde. Os mockups finais, em [mockups/ALFAS-mockups-todos.svg](mockups/ALFAS-mockups-todos.svg), já seguem este guia; cada ecrã está também em separado na pasta mockups/Mockups Separados/.
 
 ## Identidade visual
 
