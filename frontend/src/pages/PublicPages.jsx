@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import AreaIcon, { areaClass } from '../components/AreaIcon.jsx';
 import './PublicPages.css';
+
+const healthAreas = ['Saúde Mental', 'Alimentação Saudável', 'Sono'];
 
 const resources = [
   {
@@ -9,112 +11,80 @@ const resources = [
     type: 'Workshop',
     area: 'Saúde Mental',
     title: 'Gerir a ansiedade nos testes',
-    description: 'Percebe o que pode causar ansiedade e conhece estratégias simples para lidar com ela.',
+    description: 'Perceber a ansiedade e aprender técnicas simples para a controlar.',
+    levels: 3,
+    progress: 'Concluído · 100%',
   },
   {
     id: 'alimentacao-equilibrada',
     type: 'Webinar',
     area: 'Alimentação Saudável',
     title: 'Alimentação equilibrada no dia a dia',
-    description: 'Uma introdução prática à Roda dos Alimentos e a escolhas equilibradas.',
+    description: 'Como montar refeições equilibradas com a Roda dos Alimentos.',
+    levels: 2,
+    progress: 'Concluído · 100%',
   },
   {
     id: 'sono-aprendizagem',
     type: 'Workshop',
     area: 'Sono',
     title: 'Dormir bem para aprender melhor',
-    description: 'Explora a relação entre o sono, a memória e a aprendizagem.',
+    description: 'A relação entre o sono, a memória e os resultados escolares.',
+    levels: 3,
+    progress: 'Diagnóstico por fazer',
   },
 ];
 
-const healthAreas = [
-  {
-    title: 'Saúde Mental',
-    description: 'Emoções, stress e onde pedir ajuda.',
-    subtitle: 'Cuidar da cabeça também é saúde',
-  },
-  {
-    title: 'Alimentação Saudável',
-    description: 'Refeições equilibradas, hidratação e rótulos.',
-    subtitle: 'Comer bem sem complicar',
-  },
-  {
-    title: 'Sono',
-    description: 'Rotinas de sono e o efeito dos ecrãs.',
-    subtitle: 'Dormir bem para render mais',
-  },
+const libraryItems = [
+  { title: '5 sinais de que precisas de uma pausa', type: 'Artigo', area: 'Saúde Mental' },
+  { title: 'Como ler um rótulo alimentar', type: 'Vídeo', area: 'Alimentação Saudável' },
+  { title: 'Rotina de sono numa imagem', type: 'Infografia', area: 'Sono' },
 ];
 
 const newsItems = [
   {
     category: 'Alimentação Saudável',
     title: 'Semana da alimentação saudável',
-    summary: 'Atividades e desafios para explorar escolhas alimentares equilibradas.',
-    date: '16 out 2026',
+    summary: 'Atividades e desafios para toda a semana.',
+    date: '16 out. 2026',
     dateTime: '2026-10-16',
+    author: 'Paulo Vieira',
   },
   {
     category: 'Saúde Mental',
     title: 'Novo workshop sobre ansiedade nos testes',
-    summary: 'Uma sessão para conhecer melhor a ansiedade e experimentar estratégias para lidar com os testes.',
-    date: '1 out 2026',
+    summary: 'Já estão abertas as inscrições para o novo workshop.',
+    date: '1 out. 2026',
     dateTime: '2026-10-01',
+    author: 'Paulo Vieira',
   },
   {
     category: 'Saúde Mental',
     title: 'ALFAS chega às escolas do Porto',
-    summary: 'A plataforma começa a ser usada em turmas do 3.º ciclo e do ensino secundário.',
-    date: '20 set 2026',
+    summary: 'A plataforma começa a ser usada em turmas do 3.º ciclo e do secundário.',
+    date: '20 set. 2026',
     dateTime: '2026-09-20',
+    author: 'Paulo Vieira',
   },
 ];
 
-const activities = [
-  {
-    type: 'Webinar',
-    title: 'Conversa aberta: stress e exames',
-    description: 'Uma sessão de perguntas e respostas sobre o stress em época de exames.',
-    area: 'Saúde Mental',
-    date: createSeedActivityDate(10, 15),
-  },
-  {
-    type: 'Workshop',
-    title: 'Desafio do pequeno-almoço',
-    description: 'Uma atividade para observar os hábitos de pequeno-almoço ao longo da semana.',
-    area: 'Alimentação Saudável',
-    date: createSeedActivityDate(25, 9),
-  },
+const newsFilters = [
+  { label: 'Todas', value: 'Todas' },
+  { label: 'Saúde Mental', value: 'Saúde Mental' },
+  { label: 'Alimentação', value: 'Alimentação Saudável' },
+  { label: 'Sono', value: 'Sono' },
 ];
 
-const activityFilters = [
-  { label: 'Todas as atividades', value: 'all' },
-  { label: 'Webinars', value: 'Webinar' },
-  { label: 'Workshops', value: 'Workshop' },
-];
-
-function PageIntro({ eyebrow, title, description }) {
+function PageIntro({ eyebrow, title, description, children }) {
   return (
     <header className="public-intro container">
-      <p className="eyebrow"><span className="eyebrow__dot" /> {eyebrow}</p>
-      <h1>{title}</h1>
-      <p>{description}</p>
-    </header>
-  );
-}
-
-function ExploreLinks() {
-  return (
-    <section className="public-crosslinks container" aria-labelledby="explore-more-title">
       <div>
-        <p className="eyebrow">Continua a explorar</p>
-        <h2 id="explore-more-title">Mais para descobrir na ALFAS</h2>
+        {eyebrow && <p className="eyebrow"><span className="eyebrow__dot" /> {eyebrow}</p>}
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
       </div>
-      <nav aria-label="Outras páginas públicas">
-        <Link to="/explorar">Explorar conteúdos</Link>
-        <Link to="/noticias">Notícias</Link>
-        <Link to="/agenda">Agenda</Link>
-      </nav>
-    </section>
+      {children}
+    </header>
   );
 }
 
@@ -133,308 +103,363 @@ function createSeedActivityDate(daysFromToday, hour) {
   return date;
 }
 
-function formatActivityDate(date) {
-  return new Intl.DateTimeFormat('pt-PT', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
+const activities = [
+  {
+    id: 'abertura-alfas',
+    type: 'Evento',
+    title: 'Sessão de abertura ALFAS',
+    description: 'Apresentação da plataforma aos alunos.',
+    area: 'Saúde Mental',
+    date: new Date('2026-11-20T15:00:00'),
+    detail: 'Sessão de apresentação',
+    past: true,
+  },
+  {
+    id: 'stress-exames',
+    type: 'Webinar',
+    title: 'Conversa aberta: stress e exames',
+    description: 'Sessão de perguntas com uma psicóloga.',
+    area: 'Saúde Mental',
+    date: createSeedActivityDate(10, 15),
+    detail: 'Online',
+  },
+  {
+    id: 'pequeno-almoco',
+    type: 'Workshop',
+    title: 'Desafio do pequeno-almoço',
+    description: 'Uma semana a registar o pequeno-almoço.',
+    area: 'Alimentação Saudável',
+    date: createSeedActivityDate(25, 9),
+    detail: 'Durante uma semana',
+  },
+];
+
+function formatMonth(date) {
+  return new Intl.DateTimeFormat('pt-PT', { month: 'long', year: 'numeric' }).format(date);
+}
+
+function formatDay(date) {
+  return new Intl.DateTimeFormat('pt-PT', { weekday: 'short' }).format(date).replace('.', '').toUpperCase();
+}
+
+function createCalendarFile(activity) {
+  const end = new Date(activity.date.getTime() + 60 * 60 * 1000);
+  const toUtc = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//ALFAS//Agenda//PT',
+    'BEGIN:VEVENT',
+    `UID:${activity.id}@alfas.local`,
+    `DTSTAMP:${toUtc(new Date())}`,
+    `DTSTART:${toUtc(activity.date)}`,
+    `DTEND:${toUtc(end)}`,
+    `SUMMARY:${activity.title}`,
+    `DESCRIPTION:${activity.description}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
 }
 
 export function HealthAreasPage() {
-  const [search, setSearch] = useState('');
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const requestedArea = searchParams.get('area');
-  const requestedAreaIsValid = healthAreas.some((area) => area.title === requestedArea);
-  const [selectedArea, setSelectedArea] = useState(
-    requestedAreaIsValid ? requestedArea : 'Todas as áreas',
-  );
-
-  useEffect(() => {
-    if (requestedAreaIsValid) setSelectedArea(requestedArea);
-  }, [requestedArea, requestedAreaIsValid]);
+  const [search, setSearch] = useState('');
+  const [selectedArea, setSelectedArea] = useState(() => healthAreas.includes(requestedArea) ? requestedArea : 'Todas');
+  const [selectedType, setSelectedType] = useState('Todos');
+  const [favorites, setFavorites] = useState([]);
 
   const visibleResources = useMemo(() => {
     const query = normalizeText(search.trim());
-
     return resources.filter((resource) => {
-      const matchesArea = selectedArea === 'Todas as áreas' || resource.area === selectedArea;
-      const searchableText = normalizeText(
-        `${resource.title} ${resource.description} ${resource.area} ${resource.type}`,
-      );
-      return matchesArea && (!query || searchableText.includes(query));
+      const matchesArea = selectedArea === 'Todas' || resource.area === selectedArea;
+      const matchesType = selectedType === 'Todos' || resource.type === selectedType;
+      const searchable = normalizeText(`${resource.title} ${resource.description} ${resource.area} ${resource.type}`);
+      return matchesArea && matchesType && (!query || searchable.includes(query));
     });
-  }, [search, selectedArea]);
+  }, [search, selectedArea, selectedType]);
+
+  function toggleFavorite(id) {
+    setFavorites((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
+  }
+
+  function chooseArea(area) {
+    setSelectedArea(area);
+    const next = new URLSearchParams(searchParams);
+    if (area === 'Todas') next.delete('area');
+    else next.set('area', area);
+    setSearchParams(next, { replace: true });
+  }
+
+  function clearFilters() {
+    setSearch('');
+    setSelectedArea('Todas');
+    setSelectedType('Todos');
+    setSearchParams({}, { replace: true });
+  }
 
   return (
     <>
       <PageIntro
-        eyebrow="Descobrir"
-        title="Explorar conteúdos"
-        description="Encontra recursos e atividades por tema ou pesquisa uma palavra-chave."
-      />
-      <section className="public-section container" aria-label="Explorar recursos por área de saúde">
-        <div className="explore-highlight">
-          <div>
-            <p className="eyebrow eyebrow--light"><span className="eyebrow__dot" /> Destaque da semana</p>
-            <h2>Descobre o destaque desta semana</h2>
-            <p>Conteúdo selecionado pela equipa ALFAS para explorares agora.</p>
-            <Link
-              className="explore-highlight__link"
-              to="/explorar#recurso-ansiedade-testes"
-              onClick={() => {
-                setSearch('');
-                setSelectedArea('Todas as áreas');
-              }}
-            >
-              Ver destaque <span aria-hidden="true">→</span>
+        title="Explorar"
+        description="Workshops e webinars sobre saúde, para fazeres ao teu ritmo e veres o que aprendeste."
+      >
+        <label className="explore-search">
+          <span className="visually-hidden">Pesquisar recursos, temas ou palavras</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+          <input
+            type="search"
+            placeholder="Pesquisar recursos, temas ou palavras"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+      </PageIntro>
+
+      <section className="public-section container explore-page" aria-label="Recursos educativos">
+        <article className="explore-feature">
+          <div className="explore-feature__copy">
+            <p className="eyebrow eyebrow--light"><span aria-hidden="true">☆</span> Destaque da semana</p>
+            <h2>Dormir bem para aprender melhor</h2>
+            <p>A relação entre o sono, a memória e os resultados escolares. Já estás inscrita: começa pelo diagnóstico.</p>
+            <Link to="/explorar#recurso-sono-aprendizagem" className="explore-feature__button">
+              Fazer o diagnóstico <span aria-hidden="true">→</span>
             </Link>
+            <span className="explore-feature__meta">Workshop · Sono</span>
           </div>
-          <span className="explore-highlight__mark" aria-hidden="true">
-            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
-              strokeLinecap="round" strokeLinejoin="round" focusable="false">
-              <path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8L8 13.5l-4.3-4 5.8-.7Z" />
-            </svg>
-          </span>
-        </div>
+          <div className={`explore-feature__art ${areaClass('Sono')}`} aria-hidden="true">
+            <span><AreaIcon area="Sono" size={48} /></span>
+          </div>
+        </article>
 
-        <div className="explore-toolbar">
-          <div className="form-field explore-search">
-            <label htmlFor="resource-search">Pesquisar</label>
-            <input
-              className="form-field__control"
-              id="resource-search"
-              type="search"
-              placeholder="Pesquisar por tema ou palavra-chave"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
-          <div className="form-field explore-area-filter">
-            <label htmlFor="health-area-filter">Área de saúde</label>
-            <select
-              className="form-field__control"
-              id="health-area-filter"
-              value={selectedArea}
-              onChange={(event) => setSelectedArea(event.target.value)}
-            >
-              <option>Todas as áreas</option>
-              {healthAreas.map((area) => <option key={area.title}>{area.title}</option>)}
-            </select>
-          </div>
-        </div>
-
-        <div className="explore-results-heading" id="lista-recursos">
-          <div>
-            <p className="eyebrow">Recursos</p>
-            <h2>Aprende ao teu ritmo</h2>
-          </div>
-          <p aria-live="polite">
-            {visibleResources.length} {visibleResources.length === 1 ? 'recurso' : 'recursos'}
-          </p>
-        </div>
-
-        {visibleResources.length > 0 ? (
-          <div className="resource-grid">
-            {visibleResources.map((resource) => (
-              <article className="resource-card" id={`recurso-${resource.id}`} key={resource.id}>
-                <div className={`resource-card__art ${areaClass(resource.area)}`} aria-hidden="true">
-                  <span><AreaIcon area={resource.area} size={30} /></span>
-                </div>
-                <div className="resource-card__body">
-                  <div className="resource-card__labels">
-                    <span>{resource.type}</span>
-                    <span className={`area-chip ${areaClass(resource.area)}`}>
-                      <AreaIcon area={resource.area} size={14} />
-                      {resource.area}
-                    </span>
-                  </div>
-                  <h3>{resource.title}</h3>
-                  <p>{resource.description}</p>
-                </div>
-              </article>
+        <div className="explore-filters">
+          <div className="explore-area-tabs" role="group" aria-label="Filtrar por área de saúde">
+            {['Todas', ...healthAreas].map((area) => (
+              <button
+                key={area}
+                type="button"
+                className={selectedArea === area ? 'is-selected' : ''}
+                aria-pressed={selectedArea === area}
+                onClick={() => chooseArea(area)}
+              >
+                {area}
+              </button>
             ))}
           </div>
-        ) : (
-          <div className="public-empty" role="status">
-            <h3>Não encontrámos recursos</h3>
-            <p>Experimenta outra palavra ou escolhe uma área diferente.</p>
-            <button
-              className="text-button"
-              type="button"
-              onClick={() => {
-                setSearch('');
-                setSelectedArea('Todas as áreas');
-              }}
-            >
-              Limpar pesquisa e filtros
-            </button>
-          </div>
-        )}
-
-        <div className="area-summary" aria-labelledby="health-area-title">
-          <div className="area-summary__heading">
-            <div>
-              <p className="eyebrow">Temas da plataforma</p>
-              <h2 id="health-area-title">Áreas de saúde</h2>
-            </div>
-            <p>Escolhe uma área para filtrar os recursos.</p>
-          </div>
-          <div className="area-summary__list">
-            {healthAreas.map((area) => (
+          <div className="explore-type-tabs" role="group" aria-label="Filtrar por tipo de recurso">
+            {['Todos', 'Workshop', 'Webinar'].map((type) => (
               <button
-                className={`area-summary__item ${areaClass(area.title)}${selectedArea === area.title ? ' is-selected' : ''}`}
+                key={type}
                 type="button"
-                key={area.title}
-                aria-pressed={selectedArea === area.title}
-                onClick={() => {
-                  setSelectedArea(selectedArea === area.title ? 'Todas as áreas' : area.title);
-                  setSearch('');
-                }}
+                className={selectedType === type ? 'is-selected' : ''}
+                aria-pressed={selectedType === type}
+                onClick={() => setSelectedType(type)}
               >
-                <span className="area-summary__orb" aria-hidden="true"><AreaIcon area={area.title} size={22} /></span>
-                <span className="area-summary__copy">
-                  <strong>{area.title}</strong>
-                  <span>{area.subtitle}</span>
-                  <span>{area.description}</span>
-                </span>
-                <span className="area-summary__arrow" aria-hidden="true">→</span>
+                {type === 'Todos' ? 'Todos' : `${type}s`}
               </button>
             ))}
           </div>
         </div>
+
+        <div className="explore-resource-grid" aria-live="polite">
+          {visibleResources.map((resource) => (
+            <article className={`explore-resource ${areaClass(resource.area)}`} id={`recurso-${resource.id}`} key={resource.id}>
+              <div className="explore-resource__art">
+                <span className="explore-resource__art-dot" />
+                <span className="explore-resource__icon"><AreaIcon area={resource.area} size={25} /></span>
+                <span className="explore-resource__art-dot explore-resource__art-dot--small" />
+                <button
+                  type="button"
+                  className={`explore-resource__favorite${favorites.includes(resource.id) ? ' is-favorite' : ''}`}
+                  aria-label={`${favorites.includes(resource.id) ? 'Remover' : 'Adicionar'} ${resource.title} ${favorites.includes(resource.id) ? 'dos' : 'aos'} favoritos`}
+                  aria-pressed={favorites.includes(resource.id)}
+                  onClick={() => toggleFavorite(resource.id)}
+                >
+                  {favorites.includes(resource.id) ? '★' : '☆'}
+                </button>
+              </div>
+              <div className="explore-resource__body">
+                <p className="explore-resource__eyebrow"><AreaIcon area={resource.area} size={14} /> {resource.area} <span>·</span> {resource.type}</p>
+                <h2>{resource.title}</h2>
+                <p>{resource.description}</p>
+                <div className="explore-resource__progress">
+                  <span><span aria-hidden="true">▧</span> {resource.levels} níveis</span>
+                  <strong>{resource.progress}</strong>
+                </div>
+              </div>
+            </article>
+          ))}
+          {visibleResources.length === 0 && (
+            <div className="public-empty" role="status">
+              <h2>Não encontrámos recursos</h2>
+              <p>Altera a pesquisa ou escolhe outra área.</p>
+              <button type="button" className="text-button" onClick={clearFilters}>
+                Limpar filtros
+              </button>
+            </div>
+          )}
+        </div>
+
+        <section className="library-preview" aria-labelledby="library-preview-title">
+          <div className="library-preview__heading">
+            <h2 id="library-preview-title">Da biblioteca</h2>
+            <span className="library-preview__text">Pré-visualização</span>
+          </div>
+          <div className="library-preview__grid">
+            {libraryItems.map((item) => (
+              <article className="library-preview__item" key={item.title}>
+                <span className={`library-preview__icon ${areaClass(item.area)}`} aria-hidden="true"><AreaIcon area={item.area} size={20} /></span>
+                <span><strong>{item.title}</strong><small>{item.type} · {item.area}</small></span>
+                <span aria-hidden="true">›</span>
+              </article>
+            ))}
+          </div>
+        </section>
       </section>
-      <ExploreLinks />
     </>
   );
 }
 
 export function NewsPage() {
-  const [featured, ...moreNews] = newsItems;
+  const [selectedCategory, setSelectedCategory] = useState('Todas');
+  const visibleNews = selectedCategory === 'Todas'
+    ? newsItems
+    : newsItems.filter((item) => item.category === selectedCategory);
+  const [featured, ...moreNews] = visibleNews;
 
   return (
     <>
-      <PageIntro
-        eyebrow="Novidades"
-        title="Notícias"
-        description="Artigos e atualizações sobre temas de saúde e literacia."
-      />
-      <section className="public-section container" aria-label="Notícias e artigos">
-        <article className={`news-feature ${areaClass(featured.category)}`}>
-          <div className="news-feature__art" aria-hidden="true">
-            <span><AreaIcon area={featured.category} size={44} /></span>
-          </div>
-          <div className="news-feature__copy">
-            <p className="eyebrow">Destaque <span aria-hidden="true">·</span> {featured.category}</p>
-            <h2>{featured.title}</h2>
-            <p>{featured.summary}</p>
-            <time dateTime={featured.dateTime}>{featured.date}</time>
-          </div>
-        </article>
-        <div className="news-list-heading">
-          <div>
-            <p className="eyebrow">Atualizações</p>
-            <h2>Mais notícias</h2>
-          </div>
-          <span>{moreNews.length} artigos</span>
-        </div>
-        <div className="news-grid">
-          {moreNews.map((item) => (
-            <article className={`news-card ${areaClass(item.category)}`} key={item.title}>
-              <span className="news-card__art" aria-hidden="true"><AreaIcon area={item.category} size={40} /></span>
-              <p className="eyebrow news-card__area">{item.category}</p>
-              <h3>{item.title}</h3>
-              <p>{item.summary}</p>
-              <time dateTime={item.dateTime}>{item.date}</time>
-            </article>
+      <PageIntro title="Notícias" description="O que há de novo na ALFAS e nas escolas.">
+        <div className="news-filters" role="group" aria-label="Filtrar notícias por área">
+          {newsFilters.map((filter) => (
+            <button
+              type="button"
+              key={filter.value}
+              className={selectedCategory === filter.value ? 'is-selected' : ''}
+              aria-pressed={selectedCategory === filter.value}
+              onClick={() => setSelectedCategory(filter.value)}
+            >
+              {filter.label}
+            </button>
           ))}
         </div>
+      </PageIntro>
+      <section className="public-section container news-page" aria-label="Notícias e artigos">
+        {featured ? (
+          <>
+            <article className={`news-feature ${areaClass(featured.category)}`}>
+              <div className="news-feature__art" aria-hidden="true">
+                <span><AreaIcon area={featured.category} size={45} /></span>
+              </div>
+              <div className="news-feature__copy">
+                <p className="news-feature__meta"><AreaIcon area={featured.category} size={14} /> {featured.category} <span>{featured.date}</span> <span>{featured.author}</span></p>
+                <h2>{featured.title}</h2>
+                <p>{featured.summary}</p>
+                <a href="#mais-noticias" className="text-link">Ler a notícia <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+            {moreNews.length > 0 && (
+              <div className="news-grid" id="mais-noticias">
+                {moreNews.map((item) => (
+                  <article className={`news-card ${areaClass(item.category)}`} key={item.title}>
+                    <span className="news-card__art" aria-hidden="true"><AreaIcon area={item.category} size={25} /></span>
+                    <div className="news-card__body">
+                      <p className="news-card__meta"><AreaIcon area={item.category} size={13} /> {item.date} <span>{item.category}</span></p>
+                      <h2>{item.title}</h2>
+                      <p>{item.summary}</p>
+                      <a href="#mais-noticias" className="text-link">Ler a notícia <span aria-hidden="true">→</span></a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="public-empty" role="status"><h2>Não há notícias nesta área.</h2><p>Escolhe outra área para ver mais atualizações.</p></div>
+        )}
       </section>
-      <ExploreLinks />
     </>
   );
 }
 
+function groupByMonth(items) {
+  const groups = new Map();
+  for (const activity of items) {
+    const key = `${activity.date.getFullYear()}-${activity.date.getMonth()}`;
+    if (!groups.has(key)) groups.set(key, { title: formatMonth(activity.date), activities: [] });
+    groups.get(key).activities.push(activity);
+  }
+  return [...groups.values()];
+}
+
+function ActivityCard({ activity }) {
+  const calendar = encodeURIComponent(createCalendarFile(activity));
+  const calendarHref = `data:text/calendar;charset=utf-8,${calendar}`;
+  const fileName = `${activity.id}.ics`;
+
+  return (
+    <article className="agenda-event">
+      <div className="agenda-event__date" aria-label={activity.date.toLocaleDateString('pt-PT')}>
+        <span>{formatDay(activity.date)}</span>
+        <strong>{activity.date.getDate()}</strong>
+        <small>{new Intl.DateTimeFormat('pt-PT', { month: 'short' }).format(activity.date).replace('.', '')}</small>
+      </div>
+      <div className="agenda-event__copy">
+        <p className="agenda-event__area"><AreaIcon area={activity.area} size={13} /> {activity.area}</p>
+        <h3>{activity.title}</h3>
+        <p>{activity.description}</p>
+        <div className="agenda-event__details">
+          <span><span aria-hidden="true">◷</span> {activity.date.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</span>
+          <span><span aria-hidden="true">◉</span> {activity.detail}</span>
+        </div>
+      </div>
+      <div className="agenda-event__actions">
+        {activity.past ? (
+          <span className="agenda-event__past">Já aconteceu</span>
+        ) : (
+          <Link className="agenda-event__primary" to={`/explorar?area=${encodeURIComponent(activity.area)}`}>
+            Ver tema <span aria-hidden="true">→</span>
+          </Link>
+        )}
+        <a className="agenda-event__calendar" href={calendarHref} download={fileName} aria-label={`Adicionar ${activity.title} ao calendário`}>
+          <span aria-hidden="true">▦</span> Adicionar ao calendário
+        </a>
+      </div>
+    </article>
+  );
+}
+
 export function AgendaPage() {
-  const [selectedType, setSelectedType] = useState('all');
-  const visibleActivities = activities.filter((activity) => (
-    selectedType === 'all' || activity.type === selectedType
-  ));
+  const [showPast, setShowPast] = useState(false);
+  const visibleActivities = activities
+    .filter((activity) => Boolean(activity.past) === showPast)
+    .sort((a, b) => showPast ? b.date - a.date : a.date - b.date);
+  const monthGroups = groupByMonth(visibleActivities);
 
   return (
     <>
-      <PageIntro
-        eyebrow="Participa"
-        title="Agenda de webinars e workshops"
-        description="Consulta as atividades da ALFAS e vê quando acontecem."
-      />
-      <section className="public-section container" aria-label="Atividades disponíveis">
-        <div className="agenda-toolbar">
-          <div className="agenda-filters" role="group" aria-label="Filtrar atividades por tipo">
-            {activityFilters.map((filter) => (
-              <button
-                className={`agenda-filter${selectedType === filter.value ? ' is-selected' : ''}`}
-                type="button"
-                key={filter.value}
-                aria-pressed={selectedType === filter.value}
-                onClick={() => setSelectedType(filter.value)}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-          <span className="agenda-count" aria-live="polite">
-            {visibleActivities.length} {visibleActivities.length === 1 ? 'atividade' : 'atividades'}
-          </span>
+      <PageIntro title="Agenda" description="Sessões, desafios e conversas abertas. Junta-te às que te interessam.">
+        <div className="agenda-tabs" role="group" aria-label="Filtrar atividades por data">
+          <button type="button" className={!showPast ? 'is-selected' : ''} aria-pressed={!showPast} onClick={() => setShowPast(false)}>
+            Próximas <span>{activities.filter((activity) => !activity.past).length}</span>
+          </button>
+          <button type="button" className={showPast ? 'is-selected' : ''} aria-pressed={showPast} onClick={() => setShowPast(true)}>
+            Já aconteceram <span>{activities.filter((activity) => activity.past).length}</span>
+          </button>
         </div>
-        <div className="agenda-content">
-          <aside className="agenda-calendar" aria-label="Informação sobre as datas">
-            <p className="eyebrow">Calendário</p>
-            <h2>Próximas datas</h2>
-            <div className="agenda-calendar__symbol" aria-hidden="true">
-              <svg viewBox="0 0 64 64" focusable="false">
-                <rect x="9" y="13" width="46" height="42" rx="3" />
-                <path d="M9 25h46M21 8v11M43 8v11M19 33h5M30 33h5M41 33h5M19 43h5M30 43h5" />
-              </svg>
+      </PageIntro>
+      <section className="public-section container agenda-page" aria-live="polite">
+        {monthGroups.length ? monthGroups.map((group) => (
+          <section className="agenda-month" key={group.title} aria-labelledby={`agenda-${group.title.replace(/\s/g, '-')}`}>
+            <h2 id={`agenda-${group.title.replace(/\s/g, '-')}`}>{group.title}</h2>
+            <div className="agenda-month__events">
+              {group.activities.map((activity) => <ActivityCard key={activity.id} activity={activity} />)}
             </div>
-            <p>As datas e horários previstos estão indicados em cada atividade.</p>
-          </aside>
-          <div className="agenda-list" aria-live="polite">
-            <h2>Próximas atividades</h2>
-            {visibleActivities.map((activity) => (
-              <article className="activity-card" key={activity.title}>
-                <span className={`activity-card__type activity-card__type--${activity.type.toLowerCase()}`}>
-                  {activity.type}
-                </span>
-                <div className="activity-card__details">
-                  <h3>{activity.title}</h3>
-                  <p>{activity.description}</p>
-                  <p className="activity-card__meta">
-                    <time dateTime={activity.date.toISOString()}>{formatActivityDate(activity.date)}</time>
-                    <span aria-hidden="true"> · </span>
-                    <span className={`area-chip ${areaClass(activity.area)}`}>
-                      <AreaIcon area={activity.area} size={14} />
-                      {activity.area}
-                    </span>
-                  </p>
-                </div>
-                <Link
-                  to={`/explorar?area=${encodeURIComponent(activity.area)}`}
-                  aria-label={`Explorar recursos sobre ${activity.area}`}
-                >
-                  Ver tema <span aria-hidden="true">→</span>
-                </Link>
-              </article>
-            ))}
-            {visibleActivities.length === 0 && (
-              <p className="agenda-empty">Não há atividades deste tipo neste momento.</p>
-            )}
-          </div>
-        </div>
+          </section>
+        )) : (
+          <p className="agenda-empty">Ainda não há atividades nesta lista.</p>
+        )}
       </section>
-      <ExploreLinks />
     </>
   );
 }
