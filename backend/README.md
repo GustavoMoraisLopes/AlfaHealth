@@ -75,3 +75,13 @@ Estão em `stats_api.py`, registadas no `app.py`. Cada rota corre uma só query 
 | `GET /api/stats/users/<id>/completed` | B015 | `{"user_id": 4, "recursos_concluidos": 2}` para a Beatriz; `404` se o utilizador não existir |
 
 Se a base de dados não estiver configurada ou acessível, as três rotas devolvem `503`.
+
+## Ganho de aprendizagem (B021)
+
+Está em `gain_api.py`, registado no `app.py`. `GET /api/stats/gain` devolve, por aluno e recurso, a nota do diagnóstico (`pre`), a nota do final (`pos`), o ganho absoluto (`pos − pre`) e o ganho normalizado `g = (pos − pre) / (100 − pre)`.
+
+- `pre` é a 1.ª tentativa de diagnóstico submetida: uma abandonada não conta (RNF-R01).
+- Só entram alunos com diagnóstico e final submetidos.
+- Se `pre` = 100, o `ganho_normalizado` é `null` (não há nada para aprender).
+
+Com o `database/seed.sql`, a Beatriz e o Tiago têm o mesmo ganho na ansiedade (66,67), mas o normalizado é 1,00 para a Beatriz e 0,67 para o Tiago, que partiu do zero. Devolve `503` se a base de dados não estiver configurada ou acessível. Os testes estão em `test_gain_api.py` (`python -m unittest test_gain_api`).

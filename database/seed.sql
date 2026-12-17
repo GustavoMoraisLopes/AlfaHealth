@@ -335,7 +335,8 @@ FROM (VALUES
     ('rodrigo.pinto@alfas.test',  'Gerir a ansiedade nos testes',         'Final',       1, TIMESTAMPTZ '2026-11-05 16:00'),
     ('rodrigo.pinto@alfas.test',  'Dormir bem para aprender melhor',      'Diagnóstico', 1, TIMESTAMPTZ '2026-11-15 21:00'),
     ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes',         'Diagnóstico', 1, TIMESTAMPTZ '2026-10-12 19:00'),
-    ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes',         'Diagnóstico', 2, TIMESTAMPTZ '2026-10-13 19:00')
+    ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes',         'Diagnóstico', 2, TIMESTAMPTZ '2026-10-13 19:00'),
+    ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes',         'Final',       1, TIMESTAMPTZ '2026-11-10 19:00')   -- B021: abaixo dos 85, sem certificado
 ) AS v(email, resource, quiztype, attempt_number, started_at)
 JOIN users     u ON u.email = v.email
 JOIN resources r ON r.name  = v.resource
@@ -372,13 +373,16 @@ FROM (VALUES
     ('rodrigo.pinto@alfas.test',  'Dormir bem para aprender melhor', 'Diagnóstico', 1, 'Quantas horas deve dormir um adolescente por noite?',  '8 a 10 horas'),
     ('rodrigo.pinto@alfas.test',  'Dormir bem para aprender melhor', 'Diagnóstico', 1, 'O que prejudica mais o sono?',                         'Usar o telemóvel na cama'),
     ('rodrigo.pinto@alfas.test',  'Dormir bem para aprender melhor', 'Diagnóstico', 1, 'Porque é que dormir ajuda a aprender?',                'Não ajuda'),
-    -- Tiago, ansiedade: diagnóstico 1 com 0 de 3, diagnóstico 2 com 2 de 3 (ainda não fez o final)
+    -- Tiago, ansiedade: diagnóstico 1 com 0 de 3, diagnóstico 2 com 2 de 3, final 2 de 3 (falha a do pedir ajuda)
     ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes', 'Diagnóstico', 1, 'O que é a ansiedade?',                                    'Uma doença rara'),
     ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes', 'Diagnóstico', 1, 'Qual destas técnicas ajuda a acalmar antes de um teste?', 'Beber uma bebida energética'),
     ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes', 'Diagnóstico', 1, 'Quando deves pedir ajuda a um adulto?',                   'Nunca, tens de resolver sozinho'),
     ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes', 'Diagnóstico', 2, 'O que é a ansiedade?',                                    'Uma reação normal do corpo ao stress'),
     ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes', 'Diagnóstico', 2, 'Qual destas técnicas ajuda a acalmar antes de um teste?', 'Respirar devagar e fundo'),
-    ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes', 'Diagnóstico', 2, 'Quando deves pedir ajuda a um adulto?',                   'Só quando tiveres negativa')
+    ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes', 'Diagnóstico', 2, 'Quando deves pedir ajuda a um adulto?',                   'Só quando tiveres negativa'),
+    ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes', 'Final',       1, 'O que é a ansiedade?',                                    'Uma reação normal do corpo ao stress'),
+    ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes', 'Final',       1, 'Qual destas técnicas ajuda a acalmar antes de um teste?', 'Respirar devagar e fundo'),
+    ('tiago.ferreira@alfas.test', 'Gerir a ansiedade nos testes', 'Final',       1, 'Quando deves pedir ajuda a um adulto?',                   'Nunca, tens de resolver sozinho')
 ) AS v(email, resource, quiztype, attempt_number, question, answer)
 JOIN users         u  ON u.email = v.email
 JOIN resources     r  ON r.name  = v.resource
@@ -446,9 +450,18 @@ WHERE c.enrollment_id = e.id;
 --   notícias: 3 publicadas (a do Rascunho não aparece)
 --   agenda: 2 atividades futuras publicadas, 1 passada; a do Rascunho não aparece
 --
--- Extra (métricas, A009): ganho = nota final - nota da 1.ª tentativa de diagnóstico submetida
---   (uma tentativa abandonada não tem nota e não conta, RNF-R01)
---   Beatriz, ansiedade:   100 - 33.33 = 66.67
---   Beatriz, alimentação: 100 - 66.67 = 33.33
---   Rodrigo, ansiedade:   100 - 33.33 = 66.67 (a tentativa 1 foi abandonada, conta a 2)
+-- B021 – Ganho de aprendizagem (métricas, A009):
+--   pré = nota da 1.ª tentativa de diagnóstico submetida
+--   (uma tentativa abandonada não tem nota e não conta, RNF-R01); pós = nota do final
+--   ganho = pós - pré;  ganho normalizado g = (pós - pré) / (100 - pré), null se pré = 100
+--   Beatriz, ansiedade:   100 - 33.33 = 66.67   g = 1.00
+--   Beatriz, alimentação: 100 - 66.67 = 33.33   g = 1.00
+--   Rodrigo, ansiedade:   100 - 33.33 = 66.67   g = 1.00 (a tentativa 1 foi abandonada, conta a 2)
+--   Tiago, ansiedade:   66.67 -  0.00 = 66.67   g = 0.67 (mesmo ganho da Beatriz, mas partiu do zero)
+--   Rodrigo/sono não entra: ainda não fez o final.
+--
+-- B022 – Taxa de acerto por pergunta (só tentativas submetidas):
+--   diagnóstico da ansiedade (4 respostas): "O que é a ansiedade?" 75%,
+--     "Qual destas técnicas…" 25%, "Quando deves pedir ajuda…" 0%
+--   final da ansiedade (3 respostas): 100%, 100% e "Quando deves pedir ajuda…" 66.67%
 -- =====================================================================
