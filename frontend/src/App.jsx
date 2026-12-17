@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import { AgendaPage, HealthAreasPage, NewsPage } from './pages/PublicPages.jsx';
 import logoUrl from './assets/alfas-logo.svg';
 import AreaIcon, { areaClass, areaSlug } from './components/AreaIcon.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 
 const learningSteps = [
   {
@@ -318,6 +319,7 @@ export default function App() {
         <Route path="areas-de-saude" element={<HealthAreasPage />} />
         <Route path="noticias" element={<NewsPage />} />
         <Route path="agenda" element={<AgendaPage />} />
+        <Route path="perfil" element={<ProfilePage />} />
       </Route>
       <Route path="registo" element={<RegisterPage />} />
       <Route path="registo/confirmar-email" element={<EmailVerificationPage />} />
