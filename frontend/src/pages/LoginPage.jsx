@@ -124,7 +124,7 @@ export default function LoginPage() {
       const storage = remember ? localStorage : sessionStorage;
       storage.setItem("alfas_token", result.token);
       storage.setItem("alfas_user", JSON.stringify(result.user));
-      navigate("/", { replace: true });
+      navigate("/explorar", { replace: true });
     } catch (loginError) {
       setErrorCode(loginError?.code || "request_failed");
     } finally {
